@@ -107,6 +107,7 @@ tbody tr:hover{background:#fafafa}
    <a href="index.html#jejak">Jejak</a>
    <a class="active" href="jejak-bersinar.html">Jejak Bersinar</a>
   </nav>
+  <a class="back" href="jejak-bersinar-admin.html" style="margin-right:16px">Pengelola</a>
   <a class="back" href="index.html#jejak">← Kembali ke PENA</a>
  </div>
 </header>
@@ -127,7 +128,7 @@ tbody tr:hover{background:#fafafa}
  </div>
 
  <section class="stats">
-  <article class="stat"><small>Kegiatan terverifikasi</small><strong id="totalActivities">—</strong><span>Kegiatan yang lolos verifikasi otomatis</span></article>
+  <article class="stat"><small>Kegiatan terverifikasi</small><strong id="totalActivities">—</strong><span>Publikasi kegiatan yang telah diperiksa</span></article>
   <article class="stat"><small>Jenis kegiatan</small><strong id="activityTypes">—</strong><span>Ragam aktivitas P4GN yang tercatat</span></article>
   <article class="stat"><small>Wilayah terjangkau</small><strong id="regionsCovered">—</strong><span>Wilayah pada 100 data terbaru</span></article>
   <article class="stat"><small>Peserta tercatat</small><strong id="participants">—</strong><span>Akumulasi data kegiatan yang termuat</span></article>
@@ -150,12 +151,13 @@ tbody tr:hover{background:#fafafa}
   <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
   <div class="filters">
    <input class="search" id="searchInput" type="search" placeholder="Cari kegiatan, penyelenggara, atau wilayah…">
-   <select id="typeFilter"><option value="">Semua jenis kegiatan</option></select>
+   <select id="typeFilter"><option value="">Semua jenis kegiatan</option><option>Penyuluhan</option><option>Sosialisasi</option><option>Edukasi</option><option>Kampanye</option><option>Seminar/Workshop</option><option>Pemberdayaan</option><option>Diseminasi Informasi</option></select>
    <input id="fromDate" type="date" aria-label="Dari tanggal">
    <input id="toDate" type="date" aria-label="Sampai tanggal">
    <button class="btn" id="applyFilter">Terapkan</button>
-   <button class="btn" id="resetFilter" style="background:#333">Reset</button>
+   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Publikasi</button>
   </div>
+  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Pilih tanggal kegiatan dan jenis kegiatan, lalu klik Cari Publikasi untuk menjalankan crawling.</div>
   <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
   <div class="pagination">
    <span id="pageInfo">—</span>
@@ -242,7 +244,7 @@ tbody tr:hover{background:#fafafa}
   const q=$("searchInput").value.trim().toLowerCase(), type=$("typeFilter").value, from=$("fromDate").value, to=$("toDate").value;
   filtered=allRows.filter(x=>{
    const hay=[x.title,x.description,x.activity_type,x.organization_name,x.location_name,x.location_detail].join(" ").toLowerCase();
-   return (!q||hay.includes(q))&&(!type||x.activity_type===type)&&(!from||(!!x.activity_date&&x.activity_date>=from))&&(!to||(!!x.activity_date&&x.activity_date<=to));
+   return (!q||hay.includes(q))&&(!type||x.activity_type===type)&&(!from||!x.activity_date||x.activity_date>=from)&&(!to||!x.activity_date||x.activity_date<=to);
   });
   page=1; renderRows();
  }
@@ -252,7 +254,7 @@ tbody tr:hover{background:#fafafa}
   $("pageInfo").textContent=filtered.length?`Menampilkan ${start+1}–${Math.min(start+pageSize,filtered.length)} dari ${fmt(filtered.length)}`:"Tidak ada hasil";
   $("prevPage").disabled=page<=1; $("nextPage").disabled=start+pageSize>=filtered.length;
   if(!rows.length){
-   $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Data akan muncul setelah publikasi ditemukan dan lolos pemeriksaan otomatis berbasis bukti. Ini bukan berarti tidak ada kegiatan P4GN di lapangan.</div>';
+   $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Data akan muncul setelah publikasi ditemukan, diperiksa, dan diverifikasi. Ini bukan berarti tidak ada kegiatan P4GN di lapangan.</div>';
    return;
   }
   $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal</th><th>Penyelenggara / Pelaksana</th><th>Lokasi</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
@@ -282,7 +284,7 @@ tbody tr:hover{background:#fafafa}
     <p><strong>Lokasi:</strong> ${esc(x.location_detail||x.location_name||"Belum teridentifikasi")}</p>
     <p><strong>Uraian:</strong> ${esc(x.description||"Tidak tersedia")}</p>
     <p><strong>Peserta tercatat:</strong> ${x.participant_count==null?"Tidak tersedia":fmt(x.participant_count)}</p>
-    <p><strong>Status data:</strong> Terverifikasi otomatis berbasis bukti sumber</p>
+    <p><strong>Status data:</strong> Terverifikasi</p>
     ${sources.length?'<hr style="margin:15px 0;border:0;border-top:1px solid #ddd"><strong>Sumber publikasi</strong>'+sources.map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(""):'<p class="muted" style="margin-top:12px">Tautan publikasi sumber belum tersedia pada catatan ini.</p>'}`;
   }catch(e){$("modalContent").textContent=e.message;}
  }
@@ -290,8 +292,8 @@ tbody tr:hover{background:#fafafa}
   setStatus(false,"Menghubungkan ke API publik…");
   try{
    const [a,s]=await Promise.all([
-    fetch(`${API}/api/activities?limit=500&offset=0`),
-    fetch(`${API}/api/stats`)
+    fetch(`${API}/api/activities?limit=100&offset=0&from=${encodeURIComponent($("fromDate").value)}&to=${encodeURIComponent($("toDate").value)}`),
+    fetch(`${API}/api/stats?from=${encodeURIComponent($("fromDate").value)}&to=${encodeURIComponent($("toDate").value)}`)
    ]);
    if(!a.ok||!s.ok) throw new Error("API tidak dapat diakses.");
    const aj=await a.json(), sj=await s.json();
@@ -301,7 +303,7 @@ tbody tr:hover{background:#fafafa}
    statsData=sj.data||{};
    updateStats(allRows,statsData); populateTypes(allRows,statsData);
    filtered=allRows.slice(); renderRows(); drawTrend(allRows,statsData); drawMap(allRows);
-   setStatus(true,"Terhubung · verifikasi otomatis berbasis bukti");
+   setStatus(true,"Terhubung · hanya data terverifikasi");
    $("updatedAt").textContent="Diperbarui: "+new Date().toLocaleString("id-ID");
    if(totalApi>allRows.length) $("resultCount").textContent=`${fmt(allRows.length)} dari ${fmt(totalApi)} kegiatan termuat`;
   }catch(e){
@@ -310,7 +312,22 @@ tbody tr:hover{background:#fafafa}
    $("totalActivities").textContent="—";$("activityTypes").textContent="—";$("regionsCovered").textContent="—";$("participants").textContent="—";
   }
  }
- $("applyFilter").addEventListener("click",applyFilters);
+ $("runCrawl").addEventListener("click",async()=>{
+  const from=$("fromDate").value, to=$("toDate").value, type=$("typeFilter").value||"Semua jenis kegiatan";
+  const status=$("crawlStatus");
+  if(!from||!to||from>to){status.textContent="Isi tanggal awal dan akhir kegiatan dengan benar.";return;}
+  const days=(Date.parse(to)-Date.parse(from))/86400000;
+  if(days>92){status.textContent="Maksimal rentang pencarian 93 hari per permintaan.";return;}
+  const btn=$("runCrawl");btn.disabled=true;btn.textContent="Mencari…";status.textContent="Crawler sedang mencari publikasi dan memeriksa tanggal kegiatan, jenis, sumber, serta bukti lokasi. Mohon tunggu.";
+  try{
+   const res=await fetch(`${API}/api/crawl/request`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from,to,activity_type:type})});
+   const j=await res.json();if(!res.ok||!j.ok)throw new Error(j.error||"Permintaan crawling gagal.");
+   const d=j.data||{};status.textContent=`Selesai: ${fmt(d.results_checked)} hasil diperiksa · ${fmt(d.new_discoveries)} publikasi baru diproses · ${fmt(d.duplicates)} duplikat · ${fmt(d.skipped_date)} tidak memiliki tanggal kegiatan yang cocok.`;
+   await load();applyFilters();
+  }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;}
+  finally{btn.disabled=false;btn.textContent="Cari Publikasi";}
+ });
+ $("applyFilter").addEventListener("click",async()=>{await load();applyFilters();});
  $("resetFilter").addEventListener("click",()=>{$("searchInput").value="";$("typeFilter").value="";$("fromDate").value="";$("toDate").value="";applyFilters();});
  $("searchInput").addEventListener("input",applyFilters);
  $("typeFilter").addEventListener("change",applyFilters);
