@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pengelola Jejak Bersinar | PENA</title>
+<style>
+:root{--ink:#101113;--red:#d71920;--paper:#f3f3f1;--line:#d9d9d6;--muted:#72767d;--green:#167847;--amber:#946000}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:#090b0e;color:#fff;border-bottom:3px solid var(--red);padding:17px max(20px,calc((100% - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:950;letter-spacing:5px}.logo span{color:var(--red)}header nav{display:flex;gap:18px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-size:11px;font-weight:800}
+main{max-width:1160px;margin:34px auto;padding:0 20px 60px}.kicker{font-size:11px;color:var(--red);font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1;margin:10px 0;letter-spacing:-2px}.lead{color:#666;line-height:1.6;max-width:850px}
+.notice{padding:13px 15px;background:#fff8e9;border:1px solid #eed9b4;color:#78500c;font-size:12px;line-height:1.55;margin:18px 0}
+.panel{background:#fff;border:1px solid var(--line);margin-top:18px}.panel-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.panel-head h2{font-size:15px;margin:0;text-transform:uppercase}.body{padding:18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{border:1px solid var(--line);padding:14px;background:#fff}.metric small{display:block;color:#777;font-size:10px;text-transform:uppercase;font-weight:800}.metric strong{display:block;font-size:27px;margin-top:6px}
+label{display:block;font-size:10px;font-weight:900;letter-spacing:.5px;color:#555;margin:0 0 6px;text-transform:uppercase}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;background:#fff;font:inherit;font-size:13px;border-radius:0}textarea{min-height:76px;resize:vertical}.field{margin-bottom:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,.button{border:0;background:var(--red);color:#fff;padding:11px 15px;font-size:11px;font-weight:900;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:#252629}button.light{background:#eee;color:#222}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.msg{font-size:12px;line-height:1.5;margin-top:10px;white-space:pre-wrap}.error{color:#b00020}.success{color:var(--green)}.muted{color:#777;font-size:12px;line-height:1.5}
+.list{display:grid;gap:12px}.item{border:1px solid var(--line);padding:15px;min-width:0}.item h3{font-size:15px;line-height:1.4;margin:8px 0}.item a{color:#a20e19;font-size:12px;font-weight:700;overflow-wrap:anywhere}.meta{font-size:11px;color:#777;line-height:1.55;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:4px 7px;background:#eee;font-size:10px;font-weight:900;text-transform:uppercase;margin-right:5px}.tag.pending{background:#fff1d7;color:#865000}.tag.accepted{background:#e5f5eb;color:#12683b}
+.empty{padding:26px;text-align:center;color:#777;border:1px dashed #ccc;font-size:13px}
+.publish-form{margin-top:13px;padding:14px;background:#f7f7f5;border:1px solid #ddd}.check{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;margin:12px 0}.check input{width:auto;margin-top:2px}
+.hidden{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}header{padding:15px 18px}.body{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">PE<span>N</span>A</div><nav><a href="index.html">BERANDA PENA</a><a href="jejak-bersinar.html">DASHBOARD PUBLIK</a><a href="jejak-bersinar-admin.html">PENGELOLA</a></nav></header>
+<main>
+<div class="kicker">PENA · PENGELOLA DATA PUBLIK</div>
+<h1>JEJAK BERSINAR<span style="color:var(--red)">.</span><br>RUANG VERIFIKASI</h1>
+<p class="lead">Kelola hasil penelusuran sumber terbuka. Periksa publikasi, lalu catat sebagai kegiatan hanya jika sumber mendukung bahwa kegiatan benar-benar berlangsung. Kegiatan yang diterbitkan dengan status terverifikasi akan tampil pada dashboard publik.</p>
+<div class="notice"><b>Prinsip verifikasi:</b> hasil pencarian atau berita bukan otomatis bukti kegiatan. Periksa isi dan tanggal sumber. Jangan mengarang tanggal, lokasi, penyelenggara, jumlah peserta, atau koordinat. Kunci admin hanya disimpan di memori sesi tab ini dan tidak ditulis ke repository.</div>
+
+<section class="panel"><div class="panel-head"><h2>1 · Akses Pengelola</h2><span id="connection" class="tag">Belum terhubung</span></div><div class="body">
+<div class="row"><div class="field"><label>Admin API Key</label><input id="adminKey" type="password" autocomplete="off" placeholder="Tempel Admin API Key Worker"></div><div class="field" style="display:flex;align-items:end"><div class="actions"><button id="connectBtn">Hubungkan</button><button class="secondary" id="clearBtn">Hapus Kunci</button></div></div></div>
+<div id="connectMsg" class="msg"></div></div></section>
+
+<section id="workspace" class="hidden">
+<div class="panel"><div class="panel-head"><h2>2 · Status Penelusuran</h2><div class="actions"><button id="runCrawler">Jalankan Crawling</button><button class="secondary" id="refreshAll">Muat Ulang</button></div></div><div class="body">
+<div class="grid">
+<div class="metric"><small>Total temuan</small><strong id="totalFound">—</strong></div>
+<div class="metric"><small>Menunggu pemeriksaan</small><strong id="pendingCount">—</strong></div>
+<div class="metric"><small>Host terdeteksi</small><strong id="hostCount">—</strong></div>
+<div class="metric"><small>Hasil pemeriksaan terakhir</small><strong id="lastRun">—</strong></div>
+</div><div id="crawlMsg" class="msg"></div>
+<p class="muted">Crawling menggunakan RSS pencarian publik Google News dan Bing News sesuai batas eksekusi Worker. Hasilnya adalah temuan yang ditemukan sistem, bukan daftar lengkap seluruh kegiatan di Indonesia.</p>
+</div></div>
+
+<div class="panel"><div class="panel-head"><h2>3 · Antrean Pemeriksaan</h2><div class="actions"><select id="statusFilter" style="width:auto"><option value="pending">Menunggu pemeriksaan</option><option value="needs_review">Perlu ditinjau</option><option value="accepted">Sudah diterima</option><option value="rejected">Ditolak</option><option value="duplicate">Duplikat</option><option value="all">Semua status</option></select><button class="secondary" id="refreshDiscoveries">Muat Ulang</button></div></div><div class="body">
+<div id="discoveryList" class="list"><div class="empty">Memuat antrean…</div></div><div id="discoveryMsg" class="msg"></div>
+</div></div>
+</section>
+</main>
+<script>
+"use strict";
+const API="https://jejak-bersinar-api.b177tri.workers.dev";
+const $=id=>document.getElementById(id);
+let adminKey="";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(id,text,kind=""){const el=$(id);el.textContent=text;el.className="msg "+kind;}
+async function api(path,options={}){
+ const headers={...(options.headers||{})};
+ if(adminKey)headers["X-Admin-Key"]=adminKey;
+ if(options.body!==undefined)headers["Content-Type"]="application/json";
+ const res=await fetch(API+path,{...options,headers});
+ let data;try{data=await res.json()}catch{throw new Error("Respons API tidak terbaca (HTTP "+res.status+").")}
+ if(!res.ok||data.ok===false)throw new Error(data.error||("HTTP "+res.status));
+ return data;
+}
+function fmtDate(s){if(!s)return "Tanggal publikasi tidak tersedia";const d=new Date(s);return isNaN(d)?"Tanggal tidak terbaca":d.toLocaleDateString("id-ID");}
+async function connect(){
+ const entered=$("adminKey").value.trim();
+ if(entered)adminKey=entered;
+ if(!adminKey){msg("connectMsg","Masukkan Admin API Key terlebih dahulu.","error");return;}
+ try{
+  const d=await api("/api/crawler/status");
+  $("connection").textContent="Terhubung · admin aktif";$("connection").className="tag accepted";
+  $("workspace").classList.remove("hidden");
+  msg("connectMsg","Koneksi berhasil. Data antrean dapat dikelola.","success");
+  await refreshAll(d.data);
+ }catch(e){adminKey="";$("workspace").classList.add("hidden");$("connection").textContent="Gagal terhubung";$("connection").className="tag";msg("connectMsg",e.message,"error");}
+}
+async function refreshStatus(prefetched){
+ const d=prefetched?{data:prefetched}:await api("/api/crawler/status");
+ const x=d.data||{};
+ $("totalFound").textContent=Number(x.total_discoveries||0).toLocaleString("id-ID");
+ $("pendingCount").textContent=Number(x.pending_review||0).toLocaleString("id-ID");
+ $("hostCount").textContent=Number(x.detected_hosts||0).toLocaleString("id-ID");
+ $("lastRun").textContent=x.last_run?Number(x.last_run.new_items||0).toLocaleString("id-ID")+" baru":"Belum ada";
+}
+async function loadDiscoveries(){
+ const status=$("statusFilter").value;
+ const d=await api("/api/discoveries?limit=100"+(status!=="all"?"&status="+encodeURIComponent(status):""));
+ const rows=d.data||[];
+ if(!rows.length){$("discoveryList").innerHTML='<div class="empty">Tidak ada temuan pada status ini.</div>';return;}
+ $("discoveryList").innerHTML=rows.map(x=>{
+  const id=Number(x.id),statusClass=x.review_status==="pending"?"pending":"accepted";
+  const actions=x.review_status==="pending"?`
+   <div class="actions" style="margin-top:12px">
+    <button data-review="${id}" data-status="accepted">Terima publikasi</button>
+    <button class="secondary" data-review="${id}" data-status="needs_review">Perlu ditinjau</button>
+    <button class="light" data-review="${id}" data-status="duplicate">Duplikat</button>
+    <button class="light" data-review="${id}" data-status="rejected">Tolak</button>
+   </div>`:"";
+  const publish=x.review_status==="accepted"?`
+   <div class="publish-form">
+    <b style="font-size:12px">Catat sebagai kegiatan terverifikasi</b>
+    <p class="muted">Isi hanya berdasarkan informasi yang benar-benar didukung publikasi. Setelah disimpan, kegiatan langsung tampil pada dashboard publik.</p>
+    <form data-publish="${id}">
+     <div class="field"><label>Judul kegiatan</label><input name="title" required maxlength="250" value="${esc(x.content_title||"")}"></div>
+     <div class="row">
+      <div class="field"><label>Jenis kegiatan</label><select name="activity_type" required>
+       <option value="">Pilih jenis</option><option>Penyuluhan</option><option>Sosialisasi</option><option>Edukasi</option><option>Kampanye</option><option>Seminar</option><option>Pelatihan</option><option>Deklarasi</option><option>Pemberdayaan masyarakat</option><option>Lainnya</option>
+      </select></div>
+      <div class="field"><label>Tanggal kegiatan (bukan tanggal berita)</label><input type="date" name="activity_date"></div>
+     </div>
+     <div class="field"><label>Lokasi kegiatan (teks sumber)</label><input name="location_detail" maxlength="500" placeholder="Contoh: Aula Kecamatan ..., Kota ..., Provinsi ..." required></div>
+     <div class="field"><label>Uraian faktual</label><textarea name="description">${esc(x.content_excerpt||"")}</textarea></div>
+     <div class="row"><div class="field"><label>Jumlah peserta (jika disebutkan)</label><input name="participant_count" type="number" min="0" step="1" placeholder="Kosongkan jika tidak disebutkan"></div><div class="field"><label>Penerbit sumber</label><input value="${esc(x.publisher_label||"")}" disabled></div></div>
+     <label class="check"><input type="checkbox" name="confirm" required><span>Saya sudah memeriksa publikasi dan memastikan informasi kegiatan, tanggal, serta lokasi yang diisi didukung sumber.</span></label>
+     <button type="submit">Terbitkan ke dashboard</button><div class="msg" id="publishMsg${id}"></div>
+    </form>
+   </div>`:"";
+  return `<article class="item"><span class="tag ${statusClass}">${esc(x.review_status)}</span><span class="tag">${esc(x.source_name||"Sumber publik")}</span><h3>${esc(x.content_title||"(Tanpa judul)")}</h3><div class="meta">Penerbit: ${esc(x.publisher_label||"-")} · Tanggal publikasi: ${fmtDate(x.published_at)} · Ditemukan: ${fmtDate(x.discovered_at)}</div><p class="muted">${esc(x.content_excerpt||"Ringkasan tidak tersedia.")}</p><a href="${esc(x.canonical_url||"#")}" target="_blank" rel="noopener">Buka publikasi asli ↗</a>${actions}${publish}</article>`;
+ }).join("");
+ $("discoveryList").querySelectorAll("[data-review]").forEach(b=>b.addEventListener("click",()=>review(Number(b.dataset.review),b.dataset.status)));
+ $("discoveryList").querySelectorAll("[data-publish]").forEach(f=>f.addEventListener("submit",publishActivity));
+}
+async function review(id,status){
+ let note="";
+ if(status!=="accepted")note=prompt("Catatan pemeriksaan (opsional):")||"";
+ if(status==="accepted"&&!confirm("Terima publikasi ini sebagai sumber yang relevan? Ini belum otomatis menerbitkan kegiatan."))return;
+ try{await api(`/api/discoveries/${id}/review`,{method:"POST",body:JSON.stringify({status,note})});msg("discoveryMsg",`Status temuan #${id} diperbarui.`,"success");await refreshAll();}
+ catch(e){msg("discoveryMsg",e.message,"error");}
+}
+async function publishActivity(ev){
+ ev.preventDefault();
+ const form=ev.currentTarget,id=Number(form.dataset.publish),fd=new FormData(form),button=form.querySelector("button[type=submit]");
+ if(!fd.get("confirm"))return;
+ const title=String(fd.get("title")||"").trim();
+ try{
+  button.disabled=true;button.textContent="Memeriksa duplikasi…";
+  const existing=await api("/api/activities?limit=100&offset=0&q="+encodeURIComponent(title));
+  if((existing.data||[]).some(a=>String(a.title||"").trim().toLowerCase()===title.toLowerCase())){
+   throw new Error("Judul kegiatan yang sama sudah tercatat. Periksa dashboard/admin sebelum membuat duplikat.");
+  }
+  const date=String(fd.get("activity_date")||"").trim();
+  const excerpt=String(fd.get("description")||"").trim();
+  const source=form.closest(".item").querySelector("a[href]").href;
+  const publisher=form.closest(".item").querySelector(".meta").textContent;
+  const description=[excerpt,publisher,"Sumber publikasi: "+source].filter(Boolean).join("\n\n");
+  const body={
+   title,description,activity_type:String(fd.get("activity_type")||"").trim(),
+   activity_date:date||null,location_detail:String(fd.get("location_detail")||"").trim(),
+   participant_count:fd.get("participant_count")?Number(fd.get("participant_count")):null,
+   verification_status:"verified"
+  };
+  button.textContent="Menyimpan kegiatan…";
+  const saved=await api("/api/activities",{method:"POST",body:JSON.stringify(body)});
+  msg("publishMsg"+id,`Berhasil. Kegiatan #${saved.id} sudah diterbitkan dan dapat tampil di dashboard publik.`,"success");
+  form.querySelectorAll("input,select,textarea,button").forEach(el=>el.disabled=true);
+  await refreshAll();
+ }catch(e){button.disabled=false;button.textContent="Terbitkan ke dashboard";msg("publishMsg"+id,e.message,"error");}
+}
+async function refreshAll(statusData){
+ await refreshStatus(statusData);
+ await loadDiscoveries();
+}
+$("connectBtn").addEventListener("click",connect);
+$("clearBtn").addEventListener("click",()=>{adminKey="";$("adminKey").value="";$("workspace").classList.add("hidden");$("connection").textContent="Kunci dihapus";$("connection").className="tag";msg("connectMsg","Kunci admin dihapus dari memori halaman.");});
+$("refreshAll").addEventListener("click",()=>refreshAll().catch(e=>msg("crawlMsg",e.message,"error")));
+$("refreshDiscoveries").addEventListener("click",()=>loadDiscoveries().catch(e=>msg("discoveryMsg",e.message,"error")));
+$("statusFilter").addEventListener("change",()=>loadDiscoveries().catch(e=>msg("discoveryMsg",e.message,"error")));
+$("runCrawler").addEventListener("click",async()=>{
+ const b=$("runCrawler");if(!confirm("Jalankan penelusuran sumber terbuka sekarang?"))return;
+ b.disabled=true;b.textContent="Sedang menelusuri…";
+ try{const d=await api("/api/crawler/run",{method:"POST",body:JSON.stringify({})});const x=d.data||{};msg("crawlMsg",`Selesai: ${x.queries||0} kueri, ${x.results_checked||0} hasil diperiksa, ${x.new_discoveries||0} temuan baru, ${x.duplicates||0} duplikat.`,"success");await refreshAll();}
+ catch(e){msg("crawlMsg",e.message,"error");}
+ finally{b.disabled=false;b.textContent="Jalankan Crawling";}
+});
+</script>
+</body></html>
