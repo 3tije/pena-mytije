@@ -173,10 +173,16 @@ tbody tr:hover{background:#fafafa}
   </div>
  </section>
 
- <section class="note">
+ 
+ <section class="panel" id="publicDiscoveries">
+  <div class="panel-head"><h2>Temuan Crawling Terbaru</h2><small id="discoveryCount">Memuat temuan publik…</small></div>
+  <div id="discoveryContent"><div class="loading">Mengambil publikasi dari sumber terbuka…</div></div>
+ </section>
+
+<section class="note">
   <div class="kicker">Membaca Data dengan Jernih</div>
   <h2>Jejak publikasi bukan seluruh kenyataan kegiatan.</h2>
-  <p>Dashboard ini menampilkan kegiatan yang ditemukan dari sumber terbuka dan telah berstatus terverifikasi dalam basis data. Cakupan publikasi tidak selalu mewakili seluruh kegiatan yang benar-benar berlangsung. Satu kegiatan dapat diberitakan oleh beberapa sumber; karena itu penggabungan dan pemeriksaan duplikasi diperlukan. Identitas penyelenggara, pelaksana, tanggal, dan lokasi ditampilkan sejauh didukung oleh sumber yang dapat ditelusuri.</p>
+  <p>Dashboard memisahkan temuan publikasi hasil crawling dari kegiatan yang telah diperiksa dan berstatus terverifikasi. Cakupan publikasi tidak selalu mewakili seluruh kegiatan yang benar-benar berlangsung. Satu kegiatan dapat diberitakan oleh beberapa sumber; karena itu penggabungan dan pemeriksaan duplikasi diperlukan. Identitas penyelenggara, pelaksana, tanggal, dan lokasi ditampilkan sejauh didukung oleh sumber yang dapat ditelusuri.</p>
  </section>
 </main>
 
@@ -298,37 +304,26 @@ tbody tr:hover{background:#fafafa}
  }
 
  async function loadPublicDiscoveries(){
-   const target=$("discoveryContent"), count=$("discoveryCount");
-   try{
-    const r=await fetch(`${API}/api/public-discoveries?limit=30`);
-    const j=await r.json();
-    if(!r.ok||!j.ok) throw new Error(j.error||"Temuan publik belum dapat dimuat.");
-    const rows=Array.isArray(j.data)?j.data:[];
-    count.textContent=`${fmt(j.pagination?.total??rows.length)} temuan ditemukan`;
-    if(!rows.length){
-     target.innerHTML='<div class="empty">Belum ada temuan crawling yang dapat ditampilkan. Penelusuran sumber terbuka berjalan sesuai jadwal.</div>';
-     return;
-    }
-    target.innerHTML='<div class="discovery-list">'+rows.map(x=>{
-     const url=String(x.canonical_url||"");
-     const safeUrl=/^https?:\/\//i.test(url)?url:"#";
-     const title=esc(x.content_title||"Publikasi tanpa judul");
-     const excerpt=esc((x.content_excerpt||"").slice(0,360));
-     const status=x.review_status==="accepted"?"PUBLIKASI DITERIMA":"TEMUAN · BELUM DIVERIFIKASI";
-     return `<article class="discovery-item">
-      <span class="discovery-badge">${status}</span>
-      <h3>${title}</h3>
-      <div class="discovery-meta">${esc(x.publisher_label||x.source_name||"Sumber terbuka")} · Dipublikasikan: ${dateFmt(x.published_at)} · Ditemukan: ${dateFmt(x.discovered_at)}</div>
-      ${excerpt?`<p>${excerpt}</p>`:""}
-      <a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Buka sumber asli ↗</a>
-     </article>`;
-    }).join("")+'</div>';
-   }catch(e){
-    count.textContent="Belum tersedia";
-    target.innerHTML=`<div class="empty">Temuan crawling belum dapat dimuat: ${esc(e.message)}</div>`;
-   }
-  }
-
+  const target=$("discoveryContent"), count=$("discoveryCount");
+  try{
+   const r=await fetch(`${API}/api/public-discoveries?limit=30`);
+   const j=await r.json();
+   if(!r.ok||!j.ok) throw new Error(j.error||"Temuan publik belum dapat dimuat.");
+   const rows=Array.isArray(j.data)?j.data:[];
+   count.textContent=`${fmt(j.pagination?.total??rows.length)} temuan ditemukan`;
+   if(!rows.length){target.innerHTML='<div class="empty">Belum ada temuan crawling yang dapat ditampilkan.</div>';return;}
+   target.innerHTML='<div class="discovery-list">'+rows.map(x=>{
+    const url=String(x.canonical_url||"");
+    const safeUrl=/^https?:\/\//i.test(url)?url:"#";
+    const title=esc(x.content_title||"Publikasi tanpa judul");
+    const excerpt=esc((x.content_excerpt||"").slice(0,360));
+    const status=x.review_status==="accepted"?"PUBLIKASI DITERIMA":"TEMUAN · BELUM DIVERIFIKASI";
+    return `<article class="discovery-item"><span class="discovery-badge">${status}</span><h3>${title}</h3>
+     <div class="discovery-meta">${esc(x.publisher_label||x.source_name||"Sumber terbuka")} · Dipublikasikan: ${dateFmt(x.published_at)} · Ditemukan: ${dateFmt(x.discovered_at)}</div>
+     ${excerpt?`<p>${excerpt}</p>`:""}<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Buka sumber asli ↗</a></article>`;
+   }).join("")+'</div>';
+  }catch(e){count.textContent="Belum tersedia";target.innerHTML=`<div class="empty">Temuan crawling belum dapat dimuat: ${esc(e.message)}</div>`;}
+ }
  async function load(){
   setStatus(false,"Menghubungkan ke API publik…");
   try{
