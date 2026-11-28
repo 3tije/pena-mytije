@@ -107,7 +107,6 @@ tbody tr:hover{background:#fafafa}
    <a href="index.html#jejak">Jejak</a>
    <a class="active" href="jejak-bersinar.html">Jejak Bersinar</a>
   </nav>
-  <a class="back" href="jejak-bersinar-admin.html" style="margin-right:16px">Pengelola</a>
   <a class="back" href="index.html#jejak">← Kembali ke PENA</a>
  </div>
 </header>
@@ -155,7 +154,17 @@ tbody tr:hover{background:#fafafa}
    <button class="btn" id="applyFilter">Terapkan</button>
    <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button>
   </div>
-  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Tentukan periode tanggal kegiatan. Sistem akan mencari publikasi kegiatan Sobat Bersinar secara otomatis berdasarkan kategori internal.</div>
+  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Tentukan periode tanggal kegiatan. Sistem mencari publikasi Sobat Bersinar dengan profil kegiatan internal; tidak perlu memasukkan kata kunci.</div>
+  <div class="social-submit" style="padding:16px 20px;border-bottom:1px solid #ddd;background:#fff">
+   <div style="font-size:11px;font-weight:900;text-transform:uppercase;margin-bottom:8px">Tambahkan tautan publikasi media sosial / website</div>
+   <div style="display:flex;gap:9px;flex-wrap:wrap">
+    <input id="socialUrl" type="url" placeholder="Tempel URL postingan Instagram / Facebook / TikTok / YouTube / website" style="flex:1;min-width:250px;border:1px solid #d5d5d2;padding:10px 12px;font-size:12px">
+    <input id="socialTitle" type="text" placeholder="Judul (jika halaman tidak terbaca)" style="flex:1;min-width:180px;border:1px solid #d5d5d2;padding:10px 12px;font-size:12px">
+    <button class="btn" id="submitSocial" style="background:#235a9f">Periksa URL</button>
+   </div>
+   <textarea id="socialExcerpt" rows="2" placeholder="Ringkasan/caption publikasi (opsional, isi jika konten tidak dapat dibaca otomatis)" style="width:100%;margin-top:9px;border:1px solid #d5d5d2;padding:10px 12px;font:12px Arial;resize:vertical"></textarea>
+   <div id="socialStatus" style="font-size:11px;color:#666;margin-top:7px">URL akan disimpan sebagai kandidat dan diverifikasi. Tidak langsung masuk peta.</div>
+  </div>
   <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
   <div class="pagination">
    <span id="pageInfo">—</span>
@@ -319,6 +328,17 @@ tbody tr:hover{background:#fafafa}
    await load();applyFilters();
   }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;}
   finally{btn.disabled=false;btn.textContent="Cari Kegiatan Sobat Bersinar";}
+ });
+ $("submitSocial").addEventListener("click",async()=>{
+  const btn=$("submitSocial"),status=$("socialStatus"),url=$("socialUrl").value.trim();
+  if(!url){status.textContent="Tempel URL publikasi terlebih dahulu.";return;}
+  btn.disabled=true;btn.textContent="Memeriksa…";status.textContent="Mengambil metadata publikasi dan memeriksa relevansi kegiatan…";
+  try{
+   const res=await fetch(`${API}/api/social/submit-url`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url,title:$("socialTitle").value.trim(),excerpt:$("socialExcerpt").value.trim()})});
+   const j=await res.json();if(!res.ok||!j.ok)throw new Error(j.error||"URL belum dapat diproses.");
+   status.textContent=j.message||"URL tersimpan.";$("socialUrl").value="";$("socialTitle").value="";$("socialExcerpt").value="";await load();
+  }catch(e){status.textContent="Belum berhasil: "+e.message;}
+  finally{btn.disabled=false;btn.textContent="Periksa URL";}
  });
  $("applyFilter").addEventListener("click",async()=>{await load();applyFilters();});
  $("resetFilter").addEventListener("click",async()=>{$("fromDate").value="";$("toDate").value="";await load();applyFilters();});
