@@ -150,14 +150,12 @@ tbody tr:hover{background:#fafafa}
  <section class="panel">
   <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
   <div class="filters">
-   <input class="search" id="searchInput" type="search" placeholder="Cari kegiatan, penyelenggara, atau wilayah…">
-   <select id="typeFilter"><option value="">Semua jenis kegiatan</option><option>Penyuluhan</option><option>Sosialisasi</option><option>Edukasi</option><option>Kampanye</option><option>Seminar/Workshop</option><option>Pemberdayaan</option><option>Diseminasi Informasi</option></select>
    <input id="fromDate" type="date" aria-label="Dari tanggal">
    <input id="toDate" type="date" aria-label="Sampai tanggal">
    <button class="btn" id="applyFilter">Terapkan</button>
-   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Publikasi</button>
+   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button>
   </div>
-  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Pilih tanggal kegiatan dan jenis kegiatan, lalu klik Cari Publikasi untuk menjalankan crawling.</div>
+  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Tentukan periode tanggal kegiatan. Sistem akan mencari publikasi kegiatan Sobat Bersinar secara otomatis berdasarkan kategori internal.</div>
   <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
   <div class="pagination">
    <span id="pageInfo">—</span>
@@ -234,17 +232,10 @@ tbody tr:hover{background:#fafafa}
   $("regionsCovered").textContent=fmt(new Set(rows.map(x=>x.location_name||x.location_detail).filter(Boolean)).size);
   $("participants").textContent=fmt(rows.reduce((a,x)=>a+(Number(x.participant_count)||0),0));
  }
- function populateTypes(rows, apiStats){
-  const values=[...new Set([...(apiStats?.by_type||[]).map(x=>x.label),...rows.map(x=>x.activity_type)].filter(Boolean))].sort();
-  const select=$("typeFilter"), current=select.value;
-  select.innerHTML='<option value="">Semua jenis kegiatan</option>'+values.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
-  select.value=values.includes(current)?current:"";
- }
  function applyFilters(){
-  const q=$("searchInput").value.trim().toLowerCase(), type=$("typeFilter").value, from=$("fromDate").value, to=$("toDate").value;
+  const from=$("fromDate").value, to=$("toDate").value;
   filtered=allRows.filter(x=>{
-   const hay=[x.title,x.description,x.activity_type,x.organization_name,x.location_name,x.location_detail].join(" ").toLowerCase();
-   return (!q||hay.includes(q))&&(!type||x.activity_type===type)&&(!from||!x.activity_date||x.activity_date>=from)&&(!to||!x.activity_date||x.activity_date<=to);
+   return (!from||!x.activity_date||x.activity_date>=from)&&(!to||!x.activity_date||x.activity_date<=to);
   });
   page=1; renderRows();
  }
@@ -257,10 +248,11 @@ tbody tr:hover{background:#fafafa}
    $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Data akan muncul setelah publikasi ditemukan, diperiksa, dan diverifikasi. Ini bukan berarti tidak ada kegiatan P4GN di lapangan.</div>';
    return;
   }
-  $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal</th><th>Penyelenggara / Pelaksana</th><th>Lokasi</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
+  $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal Kegiatan</th><th>Tanggal Publikasi</th><th>Penyelenggara / Pelaksana</th><th>Lokasi</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
    <td><div class="activity-title">${esc(x.title||"Tanpa judul")}</div><div class="muted">${esc((x.description||"").slice(0,125))}${(x.description||"").length>125?"…":""}</div></td>
    <td><span class="type-tag">${esc(x.activity_type||"Belum dikategorikan")}</span></td>
    <td>${dateFmt(x.activity_date)}</td>
+   <td>${dateFmt(x.published_at)}</td>
    <td>${esc(x.organization_name||"Belum teridentifikasi")}</td>
    <td>${esc(x.location_detail||x.location_name||"Lokasi belum teridentifikasi")}</td>
    <td><button class="detail-btn" data-id="${Number(x.id)}">Detail</button></td>
@@ -279,7 +271,8 @@ tbody tr:hover{background:#fafafa}
    $("modalTitle").textContent=x.title||"Detail Kegiatan";
    $("modalContent").innerHTML=`
     <p><strong>Jenis:</strong> ${esc(x.activity_type||"Belum dikategorikan")}</p>
-    <p><strong>Tanggal:</strong> ${dateFmt(x.activity_date)}</p>
+    <p><strong>Tanggal kegiatan:</strong> ${dateFmt(x.activity_date)}</p>
+    <p><strong>Tanggal publikasi:</strong> ${dateFmt(x.published_at)}</p>
     <p><strong>Penyelenggara:</strong> ${esc(x.organization_name||"Belum teridentifikasi")}</p>
     <p><strong>Lokasi:</strong> ${esc(x.location_detail||x.location_name||"Belum teridentifikasi")}</p>
     <p><strong>Uraian:</strong> ${esc(x.description||"Tidak tersedia")}</p>
@@ -301,7 +294,7 @@ tbody tr:hover{background:#fafafa}
    allRows=Array.isArray(aj.data)?aj.data:[];
    totalApi=Number(aj.pagination?.total??sj.data?.total??allRows.length);
    statsData=sj.data||{};
-   updateStats(allRows,statsData); populateTypes(allRows,statsData);
+   updateStats(allRows,statsData);
    filtered=allRows.slice(); renderRows(); drawTrend(allRows,statsData); drawMap(allRows);
    setStatus(true,"Terhubung · hanya data terverifikasi");
    $("updatedAt").textContent="Diperbarui: "+new Date().toLocaleString("id-ID");
@@ -313,24 +306,22 @@ tbody tr:hover{background:#fafafa}
   }
  }
  $("runCrawl").addEventListener("click",async()=>{
-  const from=$("fromDate").value, to=$("toDate").value, type=$("typeFilter").value||"Semua jenis kegiatan";
+  const from=$("fromDate").value, to=$("toDate").value;
   const status=$("crawlStatus");
   if(!from||!to||from>to){status.textContent="Isi tanggal awal dan akhir kegiatan dengan benar.";return;}
   const days=(Date.parse(to)-Date.parse(from))/86400000;
   if(days>92){status.textContent="Maksimal rentang pencarian 93 hari per permintaan.";return;}
-  const btn=$("runCrawl");btn.disabled=true;btn.textContent="Mencari…";status.textContent="Crawler sedang mencari publikasi dan memeriksa tanggal kegiatan, jenis, sumber, serta bukti lokasi. Mohon tunggu.";
+  const btn=$("runCrawl");btn.disabled=true;btn.textContent="Mencari…";status.textContent="Crawler sedang mencari publikasi kegiatan Sobat Bersinar pada periode ini, lalu memeriksa tanggal kegiatan, kategori, sumber, dan bukti lokasi.";
   try{
-   const res=await fetch(`${API}/api/crawl/request`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from,to,activity_type:type,keyword:$("searchInput").value.trim()})});
+   const res=await fetch(`${API}/api/crawl/request`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from,to})});
    const j=await res.json();if(!res.ok||!j.ok)throw new Error(j.error||"Permintaan crawling gagal.");
    const d=j.data||{};status.textContent=`Selesai: ${fmt(d.results_checked)} hasil diperiksa · ${fmt(d.new_discoveries)} publikasi baru diproses · ${fmt(d.duplicates)} duplikat · ${fmt(d.skipped_date)} tidak memiliki tanggal kegiatan yang cocok.`;
    await load();applyFilters();
   }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;}
-  finally{btn.disabled=false;btn.textContent="Cari Publikasi";}
+  finally{btn.disabled=false;btn.textContent="Cari Kegiatan Sobat Bersinar";}
  });
  $("applyFilter").addEventListener("click",async()=>{await load();applyFilters();});
- $("resetFilter").addEventListener("click",()=>{$("searchInput").value="";$("typeFilter").value="";$("fromDate").value="";$("toDate").value="";applyFilters();});
- $("searchInput").addEventListener("input",applyFilters);
- $("typeFilter").addEventListener("change",applyFilters);
+ $("resetFilter").addEventListener("click",async()=>{$("fromDate").value="";$("toDate").value="";await load();applyFilters();});
  $("prevPage").addEventListener("click",()=>{if(page>1){page--;renderRows();}});
  $("nextPage").addEventListener("click",()=>{if(page*pageSize<filtered.length){page++;renderRows();}});
  $("closeModal").addEventListener("click",()=>$("detailModal").classList.remove("open"));
