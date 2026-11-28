@@ -315,7 +315,7 @@ tbody tr:hover{background:#fafafa}
   try{
    const res=await fetch(`${API}/api/crawl/request`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from,to})});
    const j=await res.json();if(!res.ok||!j.ok)throw new Error(j.error||"Permintaan crawling gagal.");
-   const d=j.data||{};status.textContent=`Selesai: ${fmt(d.results_checked)} hasil diperiksa · ${fmt(d.new_discoveries)} publikasi baru diproses · ${fmt(d.duplicates)} duplikat · ${fmt(d.skipped_date)} tidak memiliki tanggal kegiatan yang cocok.`;
+   const d=j.data||{};status.textContent=`Selesai: ${fmt(d.results_checked)} hasil diperiksa · ${fmt(d.new_discoveries)} kandidat baru disimpan · ${fmt(d.duplicates)} duplikat · ${fmt(d.skipped_date_outside_period)} tanggal di luar periode · ${fmt(d.missing_activity_date)} kandidat menunggu bukti tanggal.`;
    await load();applyFilters();
   }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;}
   finally{btn.disabled=false;btn.textContent="Cari Kegiatan Sobat Bersinar";}
