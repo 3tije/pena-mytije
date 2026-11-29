@@ -122,6 +122,22 @@ tbody tr:hover{background:#fafafa}
 </section>
 
 <main class="wrap">
+ <section class="panel">
+  <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
+  <div class="filters">
+   <input id="fromDate" type="date" aria-label="Dari tanggal">
+   <input id="toDate" type="date" aria-label="Sampai tanggal">
+   <button class="btn" id="applyFilter">Terapkan</button>
+   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button><button class="btn" id="showResults" style="background:#174b39" disabled>Lihat Hasil</button>
+  </div>
+  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Atur tanggal awal dan akhir, lalu cari publikasi. Tekan Lihat Hasil untuk membuka daftar temuan sementara.</div>
+  <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
+  <div class="pagination">
+   <span id="pageInfo">—</span>
+   <div><button id="prevPage" disabled>← Sebelumnya</button> <button id="nextPage" disabled>Berikutnya →</button></div>
+  </div>
+ </section>
+
  <div class="status-line">
   <div class="status-pill"><i class="dot" id="apiDot"></i><span id="apiStatus">Menghubungkan ke data publik…</span></div>
   <span id="updatedAt">Pembaruan: —</span>
@@ -147,21 +163,7 @@ tbody tr:hover{background:#fafafa}
   </section>
  </div>
 
- <section class="panel">
-  <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
-  <div class="filters">
-   <input id="fromDate" type="date" aria-label="Dari tanggal">
-   <input id="toDate" type="date" aria-label="Sampai tanggal">
-   <button class="btn" id="applyFilter">Terapkan</button>
-   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button>
-  </div>
-  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Tentukan periode tanggal kegiatan. Sistem akan mencari publikasi kegiatan Sobat Bersinar secara otomatis berdasarkan kategori internal.</div>
-  <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
-  <div class="pagination">
-   <span id="pageInfo">—</span>
-   <div><button id="prevPage" disabled>← Sebelumnya</button> <button id="nextPage" disabled>Berikutnya →</button></div>
-  </div>
- </section>
+
 
  <section class="note">
   <div class="kicker">Membaca Data dengan Jernih</div>
@@ -184,7 +186,7 @@ tbody tr:hover{background:#fafafa}
  const fmt = n => new Intl.NumberFormat("id-ID").format(Number(n)||0);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const dateFmt = v => { if(!v) return "Tanggal belum tersedia"; const d=new Date(v+"T00:00:00"); return isNaN(d) ? esc(v) : d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); };
- let allRows=[], filtered=[], page=1, pageSize=15, totalApi=0, statsData=null, map=null, markerLayer=null;
+ let allRows=[], filtered=[], page=1, pageSize=15, totalApi=0, statsData=null, map=null, markerLayer=null, searchReady=false;
 
  $("year").textContent = new Date().getFullYear();
 
@@ -213,11 +215,7 @@ tbody tr:hover{background:#fafafa}
  function drawTrend(rows, apiStats){
   const target=$("trend");
   const counts={};
-  const monthly=Array.isArray(apiStats?.by_month)?apiStats.by_month:[];
-  monthly.forEach(x=>{if(x.month)counts[x.month]=Number(x.total)||0;});
-  if(!Object.keys(counts).length){
-   rows.forEach(x=>{if(x.activity_date){const k=String(x.activity_date).slice(0,7);counts[k]=(counts[k]||0)+1;}});
-  }
+  rows.filter(x=>x.mapped).forEach(x=>{if(x.activity_date){const k=String(x.activity_date).slice(0,7);counts[k]=(counts[k]||0)+1;}});
   const keys=Object.keys(counts).sort().slice(-8);
   if(!keys.length){target.className="chart-empty";target.textContent="Belum ada data tren kegiatan terverifikasi.";return;}
   const max=Math.max(...keys.map(k=>counts[k]),1);
@@ -225,12 +223,11 @@ tbody tr:hover{background:#fafafa}
   target.innerHTML=keys.map(k=>`<div class="bar-col"><span class="bar-val">${counts[k]}</span><div class="bar" style="height:${Math.max(2,counts[k]/max*78)}%"></div><span class="bar-label">${new Date(k+"-01T00:00:00").toLocaleDateString("id-ID",{month:"short",year:"2-digit"})}</span></div>`).join("");
  }
  function updateStats(rows, apiStats){
-  const total=apiStats?.total ?? totalApi ?? rows.length;
-  $("totalActivities").textContent=fmt(total);
-  const types=apiStats?.by_type?.length ? apiStats.by_type.length : new Set(rows.map(x=>x.activity_type).filter(Boolean)).size;
-  $("activityTypes").textContent=fmt(types);
-  $("regionsCovered").textContent=fmt(new Set(rows.map(x=>x.location_name||x.location_detail).filter(Boolean)).size);
-  $("participants").textContent=fmt(rows.reduce((a,x)=>a+(Number(x.participant_count)||0),0));
+  const mapped=rows.filter(x=>x.mapped);
+  $("totalActivities").textContent=fmt(mapped.length);
+  $("activityTypes").textContent=fmt(new Set(mapped.map(x=>x.activity_type).filter(Boolean)).size);
+  $("regionsCovered").textContent=fmt(new Set(mapped.map(x=>x.location_name||x.location_detail).filter(Boolean)).size);
+  $("participants").textContent="—";
  }
  function applyFilters(){
   const from=$("fromDate").value, to=$("toDate").value;
@@ -245,28 +242,28 @@ tbody tr:hover{background:#fafafa}
   $("pageInfo").textContent=filtered.length?`Menampilkan ${start+1}–${Math.min(start+pageSize,filtered.length)} dari ${fmt(filtered.length)}`:"Tidak ada hasil";
   $("prevPage").disabled=page<=1; $("nextPage").disabled=start+pageSize>=filtered.length;
   if(!rows.length){
-   $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Data akan muncul setelah publikasi ditemukan, ditemukan, memiliki tanggal kegiatan, dan lokasi yang dapat dipetakan. Ini bukan berarti tidak ada kegiatan P4GN di lapangan.</div>';
+   $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Hasil pencarian akan tampil setelah tombol Lihat Hasil ditekan. Publikasi tanpa tanggal atau lokasi tetap dapat diperiksa. Ini bukan berarti tidak ada kegiatan P4GN di lapangan.</div>';
    return;
   }
-  $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal Kegiatan</th><th>Tanggal Publikasi</th><th>Penyelenggara / Pelaksana</th><th>Lokasi</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
+  $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal Kegiatan</th><th>Tanggal Publikasi</th><th>Sumber</th><th>Lokasi</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
    <td><div class="activity-title">${esc(x.title||"Tanpa judul")}</div><div class="muted">${esc((x.description||"").slice(0,125))}${(x.description||"").length>125?"…":""}</div></td>
    <td><span class="type-tag">${esc(x.activity_type||"Belum dikategorikan")}</span></td>
    <td>${dateFmt(x.activity_date)}</td>
    <td>${dateFmt(x.published_at)}</td>
-   <td>${esc(x.organization_name||"Belum teridentifikasi")}</td>
+   <td>${esc(x.publisher_label||"Sumber publik")}</td>
    <td>${esc(x.location_detail||x.location_name||"Lokasi belum teridentifikasi")}</td>
-   <td><button class="detail-btn" data-id="${Number(x.id)}">Detail</button></td>
+   <td><span class="type-tag">${x.mapped?"Siap dipetakan":"Perlu pemeriksaan"}</span></td>
+   <td><a class="detail-btn" href="${esc(x.url)}" target="_blank" rel="noopener">Sumber</a></td>
   </tr>`).join("")}</tbody></table></div>`;
-  $("activityContent").querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>showDetail(b.dataset.id)));
+
  }
  async function showDetail(id){
-  $("modalTitle").textContent="Detail Kegiatan";
+  const x=allRows.find(row=>String(row.id)===String(id));
+  $("modalTitle").textContent=x?.title||"Detail Publikasi";
   $("modalContent").innerHTML='<div class="loading">Memuat detail…</div>';
   $("detailModal").classList.add("open");
   try{
-   const r=await fetch(`${API}/api/activities/${encodeURIComponent(id)}`);
-   const j=await r.json(); if(!r.ok||!j.ok) throw new Error(j.error||"Detail tidak tersedia.");
-   const x=j.data||{};
+   if(!x) throw new Error("Detail publikasi tidak ditemukan pada hasil pencarian aktif.");
    const sources=Array.isArray(x.sources)?x.sources:[];
    $("modalTitle").textContent=x.title||"Detail Kegiatan";
    $("modalContent").innerHTML=`
@@ -282,47 +279,35 @@ tbody tr:hover{background:#fafafa}
   }catch(e){$("modalContent").textContent=e.message;}
  }
  async function load(){
-  setStatus(false,"Menghubungkan ke API publik…");
-  try{
-   const [a,s]=await Promise.all([
-    fetch(`${API}/api/activities?limit=100&offset=0&from=${encodeURIComponent($("fromDate").value)}&to=${encodeURIComponent($("toDate").value)}`),
-    fetch(`${API}/api/stats?from=${encodeURIComponent($("fromDate").value)}&to=${encodeURIComponent($("toDate").value)}`)
-   ]);
-   const aj=await a.json().catch(()=>({ok:false,error:`HTTP ${a.status}`}));
-   const sj=await s.json().catch(()=>({ok:false,error:`HTTP ${s.status}`}));
-   if(!a.ok||!s.ok) throw new Error([aj.detail||aj.error,sj.detail||sj.error].filter(Boolean).join(' · ')||`API gagal (activities ${a.status}, stats ${s.status})`);
-   if(!aj.ok||!sj.ok) throw new Error("Respons API tidak valid.");
-   allRows=Array.isArray(aj.data)?aj.data:[];
-   totalApi=Number(aj.pagination?.total??sj.data?.total??allRows.length);
-   statsData=sj.data||{};
-   updateStats(allRows,statsData);
-   filtered=allRows.slice(); renderRows(); drawTrend(allRows,statsData); drawMap(allRows);
-   setStatus(true,"Terhubung · data kegiatan");
-   $("updatedAt").textContent="Diperbarui: "+new Date().toLocaleString("id-ID");
-   if(totalApi>allRows.length) $("resultCount").textContent=`${fmt(allRows.length)} dari ${fmt(totalApi)} kegiatan termuat`;
-  }catch(e){
-   setStatus(false,"Data belum dapat dimuat");
-   $("activityContent").innerHTML=`<div class="empty"><strong>Koneksi data belum tersedia.</strong>${esc(e.message)}<br>Silakan muat ulang beberapa saat lagi.</div>`;
-   $("totalActivities").textContent="—";$("activityTypes").textContent="—";$("regionsCovered").textContent="—";$("participants").textContent="—";
-  }
+  allRows=[]; filtered=[]; totalApi=0; statsData=null; searchReady=false;
+  $("showResults").disabled=true;
+  updateStats([],null); drawTrend([],null); drawMap([]); renderRows();
+  setStatus(true,"Siap mencari · hasil tidak diarsipkan");
+  $("updatedAt").textContent="Hasil pencarian bersifat sementara";
  }
  $("runCrawl").addEventListener("click",async()=>{
-  const from=$("fromDate").value, to=$("toDate").value;
-  const status=$("crawlStatus");
+  const from=$("fromDate").value, to=$("toDate").value, status=$("crawlStatus");
   if(!from||!to||from>to){status.textContent="Isi tanggal awal dan akhir kegiatan dengan benar.";return;}
   const days=(Date.parse(to)-Date.parse(from))/86400000;
   if(days>92){status.textContent="Maksimal rentang pencarian 93 hari per permintaan.";return;}
-  const btn=$("runCrawl");btn.disabled=true;btn.textContent="Mencari…";status.textContent="Crawler sedang mencari publikasi kegiatan Sobat Bersinar pada periode ini, lalu memeriksa tanggal kegiatan, kategori, sumber, dan bukti lokasi.";
+  const btn=$("runCrawl");btn.disabled=true;$("showResults").disabled=true;btn.textContent="Mencari…";
+  status.textContent="Sedang menelusuri publikasi terbuka dan mencocokkan tanggal kegiatan serta lokasi. Hasil tidak disimpan.";
   try{
    const res=await fetch(`${API}/api/crawl/request`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from,to})});
-   const j=await res.json().catch(()=>({}));if(!res.ok||!j.ok)throw new Error([j.error,j.detail].filter(Boolean).join(': ')||`Permintaan crawling gagal (HTTP ${res.status}).`);
-   const d=j.data||{},v=d.verification||{};status.textContent=`Selesai: ${fmt(d.results_checked)} hasil diperiksa · ${fmt(d.new_discoveries)} kandidat baru disimpan · ${fmt(v.auto_verified||0)} lolos verifikasi dan masuk peta · ${fmt(v.needs_evidence||0)} menunggu bukti · ${fmt(d.duplicates)} duplikat · ${fmt(d.skipped_date_outside_period)} tanggal di luar periode · ${fmt((d.errors||[]).length)} kendala sumber/pemrosesan.`;
-   await load();applyFilters();
-  }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;}
+   const j=await res.json().catch(()=>({}));if(!res.ok||!j.ok)throw new Error([j.error,j.detail].filter(Boolean).join(': ')||`Pencarian gagal (HTTP ${res.status}).`);
+   const d=j.data||{};allRows=Array.isArray(d.data)?d.data:[];filtered=allRows.slice();page=1;totalApi=Number(d.total_results)||allRows.length;statsData=d.stats||{};searchReady=true;
+   updateStats(allRows,statsData);drawTrend(allRows,statsData);drawMap(allRows.filter(x=>x.mapped));
+   $("showResults").disabled=false;
+   status.textContent=`Selesai: ${fmt(d.results_checked)} publikasi diperiksa · ${fmt(allRows.length)} hasil ditampilkan · ${fmt(d.mapped_count||0)} titik dapat dipetakan · ${fmt(d.unmapped_count||0)} belum lengkap · ${fmt((d.errors||[]).length)} kendala sumber. Hasil hanya sementara.`;
+   setStatus(true,"Pencarian selesai · data sementara");$("updatedAt").textContent="Pencarian: "+new Date().toLocaleString("id-ID");
+   $("activityContent").innerHTML='<div class="empty"><strong>Hasil pencarian sudah siap.</strong> Klik “Lihat Hasil” untuk membuka daftar publikasi yang ditemukan.</div>';
+   $("resultCount").textContent=`${fmt(allRows.length)} hasil tersedia`;
+  }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;setStatus(false,"Pencarian gagal");}
   finally{btn.disabled=false;btn.textContent="Cari Kegiatan Sobat Bersinar";}
  });
- $("applyFilter").addEventListener("click",async()=>{await load();applyFilters();});
- $("resetFilter").addEventListener("click",async()=>{$("fromDate").value="";$("toDate").value="";await load();applyFilters();});
+ $("showResults").addEventListener("click",()=>{if(searchReady){filtered=allRows.slice();page=1;renderRows();document.getElementById("activityContent").scrollIntoView({behavior:"smooth",block:"start"});}});
+ $("applyFilter").addEventListener("click",()=>applyFilters());
+ $("resetFilter").addEventListener("click",()=>{$("fromDate").value="";$("toDate").value="";applyFilters();});
  $("prevPage").addEventListener("click",()=>{if(page>1){page--;renderRows();}});
  $("nextPage").addEventListener("click",()=>{if(page*pageSize<filtered.length){page++;renderRows();}});
  $("closeModal").addEventListener("click",()=>$("detailModal").classList.remove("open"));
