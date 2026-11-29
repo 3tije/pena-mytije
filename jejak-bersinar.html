@@ -126,6 +126,26 @@ tbody tr:hover{background:#fafafa}
   <span id="updatedAt">Pembaruan: —</span>
  </div>
 
+ <section class="stats">
+  <article class="stat"><small>Kegiatan ditemukan</small><strong id="totalActivities">—</strong><span>Seluruh publikasi relevan yang ditemukan</span></article>
+  <article class="stat"><small>Jenis kegiatan</small><strong id="activityTypes">—</strong><span>Ragam aktivitas P4GN yang tercatat</span></article>
+  <article class="stat"><small>Wilayah terjangkau</small><strong id="regionsCovered">—</strong><span>Lokasi yang berhasil dikenali</span></article>
+  <article class="stat"><small>Peserta tercatat</small><strong id="participants">—</strong><span>Akumulasi data kegiatan yang termuat</span></article>
+ </section>
+
+ <div class="grid-two">
+  <section class="panel">
+   <div class="panel-head"><h2>Peta Jejak Kegiatan</h2><small>Indonesia · Titik berdasarkan koordinat sumber</small></div>
+   <div id="map"></div>
+   <div class="map-empty" id="mapNotice">Peta menggunakan koordinat hasil geocoding lokasi publikasi.</div>
+   <div class="map-foot">Peta dasar © OpenStreetMap · Koordinat dicari langsung dari nama lokasi melalui OpenStreetMap. Hasil ambigu tidak dipaksakan.</div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>Tren Kegiatan</h2><small>Jumlah per bulan</small></div>
+   <div class="chart-area"><div id="trend" class="chart-empty">Menunggu data kegiatan.</div></div>
+  </section>
+ </div>
+
  <section class="panel">
   <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
   <div class="filters">
@@ -141,28 +161,6 @@ tbody tr:hover{background:#fafafa}
    <div><button id="prevPage" disabled>← Sebelumnya</button> <button id="nextPage" disabled>Berikutnya →</button></div>
   </div>
  </section>
-
- <section class="stats">
-  <article class="stat"><small>Kegiatan ditemukan</small><strong id="totalActivities">—</strong><span>Publikasi kegiatan dari sumber terbuka</span></article>
-  <article class="stat"><small>Jenis kegiatan</small><strong id="activityTypes">—</strong><span>Ragam aktivitas P4GN yang tercatat</span></article>
-  <article class="stat"><small>Wilayah terjangkau</small><strong id="regionsCovered">—</strong><span>Wilayah pada 100 data terbaru</span></article>
-  <article class="stat"><small>Peserta tercatat</small><strong id="participants">—</strong><span>Akumulasi data kegiatan yang termuat</span></article>
- </section>
-
- <div class="grid-two">
-  <section class="panel">
-   <div class="panel-head"><h2>Peta Jejak Kegiatan</h2><small>Indonesia · Titik berdasarkan koordinat sumber</small></div>
-   <div id="map"></div>
-   <div class="map-empty" id="mapNotice">Peta menampilkan titik hanya jika koordinat kegiatan tersedia. Tidak ada lokasi yang ditebak.</div>
-   <div class="map-foot">Peta dasar © OpenStreetMap · Lokasi kegiatan mengikuti bukti sumber dan tingkat ketelitian data.</div>
-  </section>
-  <section class="panel">
-   <div class="panel-head"><h2>Tren Kegiatan</h2><small>Jumlah per bulan</small></div>
-   <div class="chart-area"><div id="trend" class="chart-empty">Menunggu data kegiatan.</div></div>
-  </section>
- </div>
-
-
 
  <section class="note">
   <div class="kicker">Membaca Data dengan Jernih</div>
@@ -209,14 +207,14 @@ tbody tr:hover{background:#fafafa}
   });
   $("mapNotice").textContent=points.length
    ? `${fmt(points.length)} titik memiliki koordinat yang tersedia pada data yang sedang dimuat.`
-   : "Belum ada koordinat lokasi yang cocok dengan master wilayah. Semua publikasi tetap tersedia di tabel.";
+   : "Belum ada lokasi yang berhasil dikenali oleh geocoder.";
  }
  function drawTrend(rows, apiStats){
   const target=$("trend");
   const counts={};
   rows.forEach(x=>{if(x.activity_date){const k=String(x.activity_date).slice(0,7);counts[k]=(counts[k]||0)+1;}});
   const keys=Object.keys(counts).sort().slice(-8);
-  if(!keys.length){target.className="chart-empty";target.textContent="Belum ada tanggal kegiatan untuk membentuk tren.";return;}
+  if(!keys.length){target.className="chart-empty";target.textContent="Belum ada data tren kegiatan terverifikasi.";return;}
   const max=Math.max(...keys.map(k=>counts[k]),1);
   target.className="bars";
   target.innerHTML=keys.map(k=>`<div class="bar-col"><span class="bar-val">${counts[k]}</span><div class="bar" style="height:${Math.max(2,counts[k]/max*78)}%"></div><span class="bar-label">${new Date(k+"-01T00:00:00").toLocaleDateString("id-ID",{month:"short",year:"2-digit"})}</span></div>`).join("");
@@ -241,7 +239,7 @@ tbody tr:hover{background:#fafafa}
   $("pageInfo").textContent=filtered.length?`Menampilkan ${start+1}–${Math.min(start+pageSize,filtered.length)} dari ${fmt(filtered.length)}`:"Tidak ada hasil";
   $("prevPage").disabled=page<=1; $("nextPage").disabled=start+pageSize>=filtered.length;
   if(!rows.length){
-   $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Data akan muncul setelah publikasi ditemukan. Tanggal atau lokasi yang belum terbaca tidak menghapus hasil dari daftar.</div>';
+   $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Belum ada publikasi relevan yang ditemukan pada pencarian ini.</div>';
    return;
   }
   $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal Kegiatan</th><th>Tanggal Publikasi</th><th>Sumber</th><th>Lokasi</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
@@ -251,7 +249,7 @@ tbody tr:hover{background:#fafafa}
    <td>${dateFmt(x.published_at)}</td>
    <td>${esc(x.publisher_label||"Sumber publik")}</td>
    <td>${esc(x.location_detail||x.location_name||"Lokasi belum teridentifikasi")}</td>
-   <td><span class="type-tag">${x.mapped?"Lokasi ditemukan":"Lokasi belum ditemukan"}</span></td>
+   <td><span class="type-tag">${x.mapped?"Titik peta tersedia":"Lokasi belum ditemukan"}</span></td>
    <td><a class="detail-btn" href="${esc(x.url)}" target="_blank" rel="noopener">Sumber</a></td>
   </tr>`).join("")}</tbody></table></div>`;
 
@@ -282,7 +280,7 @@ tbody tr:hover{background:#fafafa}
   allRows=[]; filtered=[]; totalApi=0; statsData=null; searchReady=false;
   $("showResults").disabled=true;
   updateStats([],null); drawTrend([],null); drawMap([]); renderRows();
-  setStatus(true,"Siap mencari · hasil tidak diarsipkan");
+  setStatus(true,"Siap mencari · geocoding langsung · hasil sementara");
   $("updatedAt").textContent="Hasil pencarian bersifat sementara";
  }
  $("runCrawl").addEventListener("click",async()=>{
@@ -291,16 +289,16 @@ tbody tr:hover{background:#fafafa}
   const days=(Date.parse(to)-Date.parse(from))/86400000;
   if(days>92){status.textContent="Maksimal rentang pencarian 93 hari per permintaan.";return;}
   const btn=$("runCrawl");btn.disabled=true;$("showResults").disabled=true;btn.textContent="Mencari…";
-  status.textContent="Sedang menelusuri publikasi terbuka. Semua temuan ditampilkan tanpa verifikasi dan tidak disimpan.";
+  status.textContent="Sedang menelusuri publikasi terbuka dan mencocokkan tanggal kegiatan serta lokasi. Hasil tidak disimpan.";
   try{
    const res=await fetch(`${API}/api/crawl/request`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from,to})});
    const j=await res.json().catch(()=>({}));if(!res.ok||!j.ok)throw new Error([j.error,j.detail].filter(Boolean).join(': ')||`Pencarian gagal (HTTP ${res.status}).`);
    const d=j.data||{};allRows=Array.isArray(d.data)?d.data:[];filtered=allRows.slice();page=1;totalApi=Number(d.total_results)||allRows.length;statsData=d.stats||{};searchReady=true;
-   updateStats(allRows,statsData);drawTrend(allRows,statsData);drawMap(allRows);
+   updateStats(allRows,statsData);drawTrend(allRows,statsData);drawMap(allRows.filter(x=>x.mapped));
    $("showResults").disabled=false;
    status.textContent=`Selesai: ${fmt(d.results_checked)} publikasi diperiksa · ${fmt(allRows.length)} hasil ditampilkan · ${fmt(d.mapped_count||0)} titik dapat dipetakan · ${fmt(d.unmapped_count||0)} belum lengkap · ${fmt((d.errors||[]).length)} kendala sumber. Hasil hanya sementara.`;
-   setStatus(true,"Pencarian selesai · semua temuan ditampilkan");$("updatedAt").textContent="Pencarian: "+new Date().toLocaleString("id-ID");
-   $("activityContent").innerHTML='<div class="empty"><strong>Hasil pencarian sudah siap.</strong> Klik “Lihat Hasil” untuk membuka daftar publikasi yang ditemukan.</div>';
+   setStatus(true,"Pencarian selesai · data sementara");$("updatedAt").textContent="Pencarian: "+new Date().toLocaleString("id-ID");
+   $("activityContent").innerHTML='<div class="empty"><strong>Publikasi ditemukan.</strong> Klik “Lihat Hasil” untuk membuka daftar publikasi yang ditemukan.</div>';
    $("resultCount").textContent=`${fmt(allRows.length)} hasil tersedia`;
   }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;setStatus(false,"Pencarian gagal");}
   finally{btn.disabled=false;btn.textContent="Cari Kegiatan Sobat Bersinar";}
