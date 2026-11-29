@@ -130,7 +130,7 @@ tbody tr:hover{background:#fafafa}
    <button class="btn" id="applyFilter">Terapkan</button>
    <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button><button class="btn" id="showResults" style="background:#174b39" disabled>Lihat Hasil</button>
   </div>
-  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Atur tanggal awal dan akhir, lalu cari publikasi. Tekan Lihat Hasil untuk membuka daftar temuan sementara.</div>
+  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">1) Atur tanggal awal dan akhir. 2) Cari publikasi. 3) Tekan Lihat Hasil untuk membuka daftar temuan sementara.</div>
   <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
   <div class="pagination">
    <span id="pageInfo">—</span>
@@ -252,7 +252,7 @@ tbody tr:hover{background:#fafafa}
    <td>${dateFmt(x.published_at)}</td>
    <td>${esc(x.publisher_label||"Sumber publik")}</td>
    <td>${esc(x.location_detail||x.location_name||"Lokasi belum teridentifikasi")}</td>
-   <td><span class="type-tag">${x.mapped?"Siap dipetakan":"Perlu pemeriksaan"}</span></td>
+   <td><span class="type-tag">${x.verified?"Lolos verifikasi":"Perlu pemeriksaan"}</span></td>
    <td><a class="detail-btn" href="${esc(x.url)}" target="_blank" rel="noopener">Sumber</a></td>
   </tr>`).join("")}</tbody></table></div>`;
 
