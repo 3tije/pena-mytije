@@ -1,25 +1,325 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Jejak Bersinar — Pemetaan publikasi kegiatan edukasi dan penyuluhan P4GN di Indonesia."><meta name="theme-color" content="#101820"><title>Jejak Bersinar | Pemetaan Kegiatan P4GN</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
-:root{--navy:#12232f;--navy2:#1c3544;--red:#c9343b;--green:#16845a;--bg:#f3f5f6;--ink:#1d2932;--muted:#687782;--line:#dce3e7;--white:#fff;--shadow:0 8px 24px rgba(20,40,52,.07)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}a{color:inherit;text-decoration:none}.top{background:var(--navy);color:white}.topin{max-width:1220px;margin:auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-size:25px;font-weight:900;letter-spacing:4px}.brand b{color:#e14b50}.topnav{display:flex;gap:22px;font-size:12px;color:#d8e1e6}.topnav a:last-child{color:#fff;font-weight:700}.hero{background:linear-gradient(115deg,#12232f,#1c3a4a);color:#fff}.hero-in{max-width:1220px;margin:auto;padding:38px 24px 42px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:#f07a7e}.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.1;margin:9px 0 12px;letter-spacing:-1.2px}.hero p{max-width:760px;color:#d6e0e5;margin:0;font-size:15px}.wrap{max-width:1220px;margin:auto;padding:24px}.panel{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden}.panelhead{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panelhead h2{font-size:16px;margin:0;color:var(--navy)}.panelhead small{color:var(--muted);font-size:12px}.controls{padding:18px 20px;display:flex;align-items:end;gap:12px;flex-wrap:wrap}.field{display:grid;gap:6px}.field label{font-size:11px;color:#52636e;font-weight:800;text-transform:uppercase;letter-spacing:.6px}.field input{height:42px;border:1px solid #cbd5db;border-radius:6px;padding:0 11px;font:inherit;min-width:175px;color:var(--ink)}button{height:42px;border:0;border-radius:6px;padding:0 18px;font-weight:800;font-size:12px;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:#e8edef;color:#344650}.primary:disabled{opacity:.55;cursor:wait}.status{padding:0 20px 15px;color:var(--muted);font-size:12px;min-height:32px}.status strong{color:var(--navy)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 20px}.stat{background:#fff;border:1px solid var(--line);border-radius:9px;padding:18px;box-shadow:var(--shadow)}.stat span{display:block;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:32px;line-height:1.3;margin-top:6px;color:var(--navy)}.stat small{color:var(--muted);font-size:11px}.twocol{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-bottom:20px}.twocol .panel{margin:0}#map{height:410px}.mapfoot{font-size:11px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line)}.chart{padding:20px;min-height:410px;display:flex;align-items:end;gap:9px}.chartempty{align-self:center;width:100%;text-align:center;color:var(--muted);font-size:13px}.barcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:300px;gap:7px}.bar{width:min(34px,70%);background:var(--red);border-radius:4px 4px 0 0;min-height:2px}.barval,.barlabel{font-size:10px;color:var(--muted)}.barlabel{white-space:nowrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:780px}th{background:#f0f3f5;color:#40515c;text-align:left;padding:12px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.7px}td{padding:13px 14px;border-top:1px solid #edf0f2;font-size:12px;vertical-align:top}.title{font-weight:800;color:#1b2c37}.sub{color:var(--muted);font-size:11px;margin-top:4px}.tag{display:inline-block;padding:4px 7px;border-radius:4px;background:#eaf4ef;color:#176b4a;font-size:10px;font-weight:800}.source{display:inline-block;color:#176c9b;text-decoration:underline;font-weight:700}.empty{padding:42px 20px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--navy);font-size:16px;margin-bottom:6px}.footer{background:var(--navy);color:#c6d1d8;padding:22px 24px;font-size:11px}.footerin{max-width:1220px;margin:auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.fine{max-width:1220px;margin:0 auto;padding:0 24px 20px;color:#aebdc5;background:var(--navy);font-size:10px}.spin{display:inline-block;width:13px;height:13px;border:2px solid #dbe5e9;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.twocol{grid-template-columns:1fr}.chart{min-height:280px}.barcol{height:220px}}@media(max-width:560px){.topin{padding:13px 16px}.topnav{display:none}.hero-in{padding:30px 18px}.wrap{padding:14px}.controls{align-items:stretch}.field,.field input{width:100%}.controls button{flex:1}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:26px}.panelhead{padding:14px}.panelhead small{font-size:10px}#map{height:330px}}
-</style></head><body>
-<header class="top"><div class="topin"><a class="brand" href="index.html">PE<b>NA</b></a><nav class="topnav"><a href="index.html">Beranda</a><a href="index.html#jejak">Jejak</a><a href="jejak-bersinar.html">Jejak Bersinar</a></nav></div></header>
-<section class="hero"><div class="hero-in"><div class="eyebrow">PENA · Indonesia Bersinar</div><h1>Jejak Bersinar</h1><p>Pemetaan publikasi kegiatan penyuluhan, edukasi, sosialisasi, dan gerakan masyarakat dalam upaya Pencegahan dan Pemberantasan Penyalahgunaan dan Peredaran Gelap Narkotika (P4GN) di Indonesia.</p></div></section>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Jejak Bersinar — Pemetaan dan analitik publik kegiatan edukasi dan penyuluhan P4GN di Indonesia.">
+<meta name="theme-color" content="#090b0e">
+<title>Jejak Bersinar — Pemetaan Kegiatan P4GN | PENA</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://{s}.tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--red:#d71920;--red2:#ef343b;--black:#090b0e;--ink:#111318;--paper:#f4f4f1;--white:#fff;--muted:#72767d;--line:#dedede;--max:1180px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+a{text-decoration:none;color:inherit}
+button,input,select{font:inherit}
+.header{height:76px;background:rgba(8,10,12,.98);color:#fff;position:sticky;top:0;z-index:1000;border-bottom:1px solid #24272b}
+.header-in{max-width:var(--max);height:100%;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.logo{font-size:30px;font-weight:950;letter-spacing:6px;color:#fff}
+.logo span{color:var(--red)}
+.nav{display:flex;gap:24px;align-items:center}
+.nav a,.back{font-size:10px;font-weight:900;letter-spacing:.8px;color:#d8d8d8;text-transform:uppercase}
+.nav a:hover,.nav a.active{color:#fff}
+.nav a.active:after{content:"";display:block;height:3px;background:var(--red);margin-top:8px}
+.hero{background:linear-gradient(100deg,rgba(9,11,14,.99),rgba(9,11,14,.90) 55%,rgba(9,11,14,.55));color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--red)}
+.hero-in{max-width:var(--max);margin:auto;padding:78px 22px 88px;position:relative}
+.hero-in:after{content:"JB";position:absolute;right:4%;top:10px;font-size:clamp(150px,25vw,330px);font-weight:950;letter-spacing:-20px;color:rgba(255,255,255,.035);pointer-events:none}
+.kicker{font-size:11px;color:var(--red2);font-weight:950;letter-spacing:2.6px;text-transform:uppercase;margin-bottom:15px}
+h1{font-size:clamp(48px,7vw,82px);line-height:.91;letter-spacing:-3.5px;text-transform:uppercase;max-width:850px;position:relative;z-index:1}
+h1 span{color:var(--red)}
+.lead{font-size:17px;color:#d2d4d7;max-width:720px;margin-top:24px;position:relative;z-index:1}
+.hero-note{font-size:11px;color:#9da2a9;margin-top:17px;max-width:740px;position:relative;z-index:1}
+.wrap{max-width:var(--max);margin:auto;padding:38px 22px 76px}
+.status-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;color:#666;font-size:11px}
+.status-pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:8px 11px;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#999}
+.dot.live{background:#16834b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);padding:22px 20px;min-height:126px;position:relative}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.stat small{display:block;color:#777;font-size:9px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase}
+.stat strong{display:block;font-size:36px;line-height:1.2;margin-top:9px;letter-spacing:-1px}
+.stat span{display:block;color:#888;font-size:10px;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--line);margin-top:18px}
+.panel-head{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px}
+.panel-head h2{font-size:16px;letter-spacing:.2px;text-transform:uppercase}
+.panel-head small{font-size:10px;color:#888}
+.grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+#map{height:430px;width:100%;background:#e8e9e6}
+.map-foot{padding:10px 15px;font-size:10px;color:#777;border-top:1px solid var(--line)}
+.map-empty{padding:12px 15px;background:#fff8e8;color:#805b18;font-size:11px;border-bottom:1px solid #f0dfb9}
+.chart-area{padding:20px 22px;min-height:430px;display:flex;flex-direction:column;justify-content:flex-end}
+.bars{display:flex;align-items:flex-end;gap:9px;height:260px;border-bottom:1px solid #ddd;padding:0 0 0}
+.bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.bar{width:min(34px,75%);min-height:2px;background:var(--red);border-radius:3px 3px 0 0;position:relative}
+.bar-val{font-size:10px;font-weight:900;color:#444}
+.bar-label{font-size:9px;color:#777;white-space:nowrap;transform:rotate(-35deg);transform-origin:top center;margin-top:6px}
+.chart-empty{height:260px;display:grid;place-items:center;text-align:center;color:#858585;font-size:12px;border-bottom:1px solid #ddd}
+.filters{display:flex;gap:10px;flex-wrap:wrap;padding:17px 20px;background:#fafaf8;border-bottom:1px solid var(--line)}
+.filters input,.filters select{border:1px solid #d5d5d2;background:#fff;padding:10px 12px;font-size:12px;min-width:170px;outline:none}
+.filters input:focus,.filters select:focus{border-color:var(--red)}
+.filters .search{flex:1;min-width:220px}
+.btn{border:0;background:var(--red);color:#fff;padding:10px 15px;font-size:10px;font-weight:900;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:#a90f15}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{background:#111318;color:#fff;text-align:left;padding:12px 14px;font-size:9px;letter-spacing:.8px;text-transform:uppercase}
+td{padding:13px 14px;border-bottom:1px solid #eee;font-size:11px;vertical-align:top}
+tbody tr:hover{background:#fafafa}
+.activity-title{font-size:12px;font-weight:900;color:#17191d}
+.muted{color:#777}
+.type-tag{display:inline-block;background:#f2e6e6;color:#a70f16;padding:4px 7px;font-size:9px;font-weight:900}
+.detail-btn{border:1px solid #ccc;background:#fff;padding:6px 9px;font-size:9px;font-weight:900;cursor:pointer}
+.empty{padding:48px 22px;text-align:center;color:#777}
+.empty strong{display:block;color:#222;font-size:16px;margin-bottom:8px}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;font-size:10px;color:#777}
+.pagination button{border:1px solid #ccc;background:#fff;padding:7px 11px;cursor:pointer;font-weight:800}
+.pagination button:disabled{opacity:.35;cursor:not-allowed}
+.note{margin-top:24px;background:#101216;color:#fff;padding:28px}
+.note h2{font-size:21px;text-transform:uppercase;margin-bottom:10px}
+.note p{font-size:12px;color:#c2c5c9;line-height:1.7}
+.note strong{color:#fff}
+.footer{background:#08090c;color:#999;padding:28px 22px;font-size:10px}
+.footer-in{max-width:var(--max);margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer strong{color:var(--red)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:2000;padding:20px;overflow:auto}
+.modal.open{display:grid;place-items:center}
+.modal-box{background:#fff;width:min(680px,100%);padding:25px;position:relative}
+.modal-close{position:absolute;right:15px;top:12px;border:0;background:none;font-size:25px;cursor:pointer}
+.modal-box h2{font-size:23px;margin:0 35px 15px 0}
+.modal-content{font-size:12px;color:#555;line-height:1.7}
+.source-link{display:block;color:#b51219;text-decoration:underline;overflow-wrap:anywhere;margin-top:8px}
+.loading{color:#777;font-size:12px;padding:30px;text-align:center}
+@media(max-width:850px){.nav{gap:12px}.nav a{font-size:9px}.grid-two{grid-template-columns:1fr}.chart-area{min-height:300px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.header{height:64px}.header-in{padding:0 15px}.logo{font-size:25px}.nav{display:none}.back{font-size:9px}.hero-in{padding:58px 18px 70px}.lead{font-size:15px}.wrap{padding:25px 14px 55px}.stats{gap:8px}.stat{padding:16px 13px;min-height:108px}.stat strong{font-size:29px}.panel-head{padding:15px}.filters{padding:12px}.filters input,.filters select,.filters .search{width:100%;min-width:0}.pagination{align-items:flex-start;flex-direction:column}.note{padding:22px 18px}}
+</style>
+</head>
+<body>
+<header class="header">
+ <div class="header-in">
+  <a class="logo" href="index.html">PE<span>NA</span></a>
+  <nav class="nav">
+   <a href="index.html">Beranda PENA</a>
+   <a href="index.html#jejak">Jejak</a>
+   <a class="active" href="jejak-bersinar.html">Jejak Bersinar</a>
+  </nav>
+  <a class="back" href="jejak-bersinar-admin.html" style="margin-right:16px">Pengelola</a>
+  <a class="back" href="index.html#jejak">← Kembali ke PENA</a>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="hero-in">
+  <div class="kicker">PENA · Pemetaan Kegiatan P4GN</div>
+  <h1>Jejak <span>Bersinar.</span><br>Gerak Bersama<br>Indonesia.</h1>
+  <p class="lead">Membaca jejak kegiatan edukasi, penyuluhan, sosialisasi, dan upaya P4GN yang dipublikasikan oleh berbagai unsur masyarakat dan pemerintahan di seluruh Indonesia.</p>
+  <p class="hero-note">BNN · Kementerian/Lembaga · Pemerintah Daerah · Penyuluh · Sobat Bersinar · Relawan · Sekolah · Kampus · Komunitas</p>
+ </div>
+</section>
+
 <main class="wrap">
-<section class="panel"><div class="panelhead"><h2>Pencarian Publikasi Kegiatan</h2><small>Periode berdasarkan tanggal kegiatan</small></div><div class="controls"><div class="field"><label for="from">Tanggal awal</label><input id="from" type="date"></div><div class="field"><label for="to">Tanggal akhir</label><input id="to" type="date"></div><button class="primary" id="search">Cari Kegiatan Sobat Bersinar</button><button class="secondary" id="reset">Reset</button></div><div class="status" id="status">Tentukan periode kegiatan, lalu mulai pencarian publikasi.</div></section>
-<section class="stats"><article class="stat"><span>Publikasi ditemukan</span><strong id="total">0</strong><small>Publikasi relevan pada periode pencarian</small></article><article class="stat"><span>Jenis kegiatan</span><strong id="types">0</strong><small>Ragam kegiatan yang teridentifikasi</small></article><article class="stat"><span>Lokasi terpetakan</span><strong id="mapped">0</strong><small>Publikasi dengan koordinat lokasi</small></article><article class="stat"><span>Sumber publikasi</span><strong id="sources">0</strong><small>Website dan kanal media sosial</small></article></section>
-<div class="twocol"><section class="panel"><div class="panelhead"><h2>Peta Jejak Kegiatan</h2><small>Sebaran publikasi di Indonesia</small></div><div id="map"></div><div class="mapfoot" id="mapfoot">Peta akan menampilkan lokasi yang dapat dikenali dari publikasi.</div></section><section class="panel"><div class="panelhead"><h2>Tren Kegiatan</h2><small>Berdasarkan tanggal kegiatan</small></div><div class="chart" id="trend"><div class="chartempty">Belum ada data untuk ditampilkan.</div></div></section></div>
-<section class="panel"><div class="panelhead"><h2>Publikasi Kegiatan</h2><small id="count">0 publikasi</small></div><div id="results"><div class="empty"><b>Belum ada hasil pencarian</b>Hasil publikasi akan ditampilkan di bagian ini.</div></div></section>
-<section class="panel"><div class="panelhead"><h2>Tentang Data</h2></div><div style="padding:18px 20px;color:#586873;font-size:12px;line-height:1.8">Jejak Bersinar menyajikan publikasi yang tersedia secara terbuka di internet. Setiap entri dilengkapi tautan sumber agar informasi dapat ditelusuri. Cakupan hasil mengikuti ketersediaan dan aksesibilitas publikasi; tidak semua unggahan media sosial dapat ditemukan atau diakses secara terbuka. Hasil pencarian bersifat sementara dan tidak menjadi arsip permanen.</div></section>
-</main><footer class="footer"><div class="footerin"><span>© <span id="year"></span> PENA · Jejak Bersinar</span><span>Informasi publik kegiatan P4GN · Indonesia</span></div></footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-(()=>{const API='https://jejak-bersinar-api.b177tri.workers.dev';const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmt=n=>new Intl.NumberFormat('id-ID').format(Number(n)||0);let rows=[],map,layer;
-$('year').textContent=new Date().getFullYear();const now=new Date();$('to').value=now.toISOString().slice(0,10);const start=new Date(now);start.setDate(start.getDate()-30);$('from').value=start.toISOString().slice(0,10);
-map=L.map('map',{scrollWheelZoom:false}).setView([-2.5,118],4);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);
-function dateLabel(v){if(!v)return'Tanggal kegiatan belum ditemukan';const d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});}
-function render(data){rows=data;const pts=data.filter(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude));layer.clearLayers();pts.forEach(x=>L.circleMarker([x.latitude,x.longitude],{radius:7,color:'#fff',weight:2,fillColor:'#c9343b',fillOpacity:.92}).addTo(layer).bindPopup(`<b>${esc(x.title)}</b><br>${esc(x.location_name||x.location_detail||'Lokasi')}</br><a href="${esc(x.url)}" target="_blank" rel="noopener">Buka sumber</a>`));if(pts.length){const b=L.latLngBounds(pts.map(x=>[x.latitude,x.longitude]));map.fitBounds(b.pad(.2),{maxZoom:7});}$('total').textContent=fmt(data.length);$('types').textContent=fmt(new Set(data.map(x=>x.activity_type||'Kegiatan P4GN')).size);$('mapped').textContent=fmt(pts.length);$('sources').textContent=fmt(new Set(data.map(x=>x.source).filter(Boolean)).size);$('mapfoot').textContent=pts.length?`${fmt(pts.length)} lokasi berhasil dipetakan. Publikasi tanpa koordinat tetap tersedia pada daftar.`:'Belum ada lokasi yang dapat dipetakan dari publikasi yang ditemukan.';$('count').textContent=`${fmt(data.length)} publikasi`;
-if(!data.length){$('results').innerHTML='<div class="empty"><b>Belum ditemukan publikasi pada periode ini</b>Coba rentang tanggal lain. Hasil pencarian tidak disimpan sebagai arsip.</div>';drawTrend([]);return;}
-$('results').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Publikasi kegiatan</th><th>Tanggal kegiatan</th><th>Platform</th><th>Lokasi</th><th>Sumber</th></tr></thead><tbody>${data.map(x=>`<tr><td><div class="title">${esc(x.title)}</div><div class="sub">${esc((x.description||'').slice(0,260))}</div></td><td>${dateLabel(x.activity_date)}</td><td><span class="tag">${esc(x.platform||'Website')}</span></td><td>${esc(x.location_name||x.location_detail||'Lokasi belum ditemukan')}</td><td><a class="source" href="${esc(x.url)}" target="_blank" rel="noopener">Lihat publikasi ↗</a><div class="sub">${esc(x.source||'')}</div></td></tr>`).join('')}</tbody></table></div>`;drawTrend(data);}
-function drawTrend(data){const counts={};data.forEach(x=>{if(x.activity_date){const k=x.activity_date.slice(0,7);counts[k]=(counts[k]||0)+1;}});const keys=Object.keys(counts).sort();if(!keys.length){$('trend').innerHTML='<div class="chartempty">Tanggal kegiatan belum tersedia untuk membentuk tren.</div>';return;}const max=Math.max(...keys.map(k=>counts[k]),1);$('trend').innerHTML=keys.map(k=>`<div class="barcol"><b class="barval">${counts[k]}</b><div class="bar" style="height:${Math.max(3,counts[k]/max*78)}%"></div><span class="barlabel">${new Date(k+'-01T00:00:00').toLocaleDateString('id-ID',{month:'short',year:'2-digit'})}</span></div>`).join('');}
-$('search').addEventListener('click',async()=>{const from=$('from').value,to=$('to').value;if(!from||!to||from>to){$('status').textContent='Mohon periksa tanggal awal dan tanggal akhir.';return;}const btn=$('search');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Mencari publikasi';$('status').innerHTML='Penelusuran publikasi sedang berlangsung. Mohon tunggu.';try{const r=await fetch(API+'/api/public-search',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({from,to})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Pencarian belum berhasil.');render(j.data||[]);$('status').innerHTML=`<strong>Pencarian selesai.</strong> ${fmt(j.summary?.total||0)} publikasi ditemukan · ${fmt(j.summary?.mapped||0)} lokasi terpetakan · Hasil bersifat sementara.`;}catch(e){$('status').textContent=e.message||'Pencarian belum berhasil. Silakan coba kembali.';}finally{btn.disabled=false;btn.textContent='Cari Kegiatan Sobat Bersinar';}});
-$('reset').addEventListener('click',()=>{const d=new Date();$('to').value=d.toISOString().slice(0,10);const f=new Date(d);f.setDate(f.getDate()-30);$('from').value=f.toISOString().slice(0,10);render([]);$('status').textContent='Periode pencarian telah diatur ulang.';});
-})();</script></body></html>
+ <div class="status-line">
+  <div class="status-pill"><i class="dot" id="apiDot"></i><span id="apiStatus">Menghubungkan ke data publik…</span></div>
+  <span id="updatedAt">Pembaruan: —</span>
+ </div>
+
+ <section class="stats">
+  <article class="stat"><small>Kegiatan ditemukan</small><strong id="totalActivities">—</strong><span>Publikasi kegiatan dari sumber terbuka</span></article>
+  <article class="stat"><small>Jenis kegiatan</small><strong id="activityTypes">—</strong><span>Ragam aktivitas P4GN yang tercatat</span></article>
+  <article class="stat"><small>Wilayah terjangkau</small><strong id="regionsCovered">—</strong><span>Wilayah pada 100 data terbaru</span></article>
+  <article class="stat"><small>Peserta tercatat</small><strong id="participants">—</strong><span>Akumulasi data kegiatan yang termuat</span></article>
+ </section>
+
+ <div class="grid-two">
+  <section class="panel">
+   <div class="panel-head"><h2>Peta Jejak Kegiatan</h2><small>Indonesia · Titik berdasarkan koordinat sumber</small></div>
+   <div id="map"></div>
+   <div class="map-empty" id="mapNotice">Peta menampilkan titik hanya jika koordinat kegiatan tersedia. Tidak ada lokasi yang ditebak.</div>
+   <div class="map-foot">Peta dasar © OpenStreetMap · Lokasi kegiatan mengikuti bukti sumber dan tingkat ketelitian data.</div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>Tren Kegiatan</h2><small>Jumlah per bulan</small></div>
+   <div class="chart-area"><div id="trend" class="chart-empty">Menunggu data kegiatan.</div></div>
+  </section>
+ </div>
+
+ <section class="panel">
+  <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
+  <div class="filters">
+   <input id="fromDate" type="date" aria-label="Dari tanggal">
+   <input id="toDate" type="date" aria-label="Sampai tanggal">
+   <button class="btn" id="applyFilter">Terapkan</button>
+   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button><button class="btn" id="showResults" style="background:#174b39" disabled>Lihat Hasil</button>
+  </div>
+  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Tentukan periode tanggal kegiatan. Sistem akan mencari publikasi kegiatan Sobat Bersinar secara otomatis berdasarkan kategori internal.</div>
+  <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
+  <div class="pagination">
+   <span id="pageInfo">—</span>
+   <div><button id="prevPage" disabled>← Sebelumnya</button> <button id="nextPage" disabled>Berikutnya →</button></div>
+  </div>
+ </section>
+
+ <section class="note">
+  <div class="kicker">Membaca Data dengan Jernih</div>
+  <h2>Jejak publikasi bukan seluruh kenyataan kegiatan.</h2>
+  <p>Dashboard ini menampilkan publikasi kegiatan yang ditemukan dari sumber terbuka. Tanggal kegiatan dan lokasi dicatat sejauh didukung oleh isi publikasi. Cakupan publikasi tidak selalu mewakili seluruh kegiatan yang benar-benar berlangsung. Satu kegiatan dapat diberitakan oleh beberapa sumber; karena itu penggabungan dan pemeriksaan duplikasi diperlukan. Identitas penyelenggara, pelaksana, tanggal, dan lokasi ditampilkan sejauh didukung oleh sumber yang dapat ditelusuri.</p>
+ </section>
+</main>
+
+<footer class="footer"><div class="footer-in"><span>© <span id="year"></span> PENA · Jejak Bersinar</span><span>Data publik kegiatan P4GN · <strong>Indonesia Bersinar</strong></span></div></footer>
+
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal-box"><button class="modal-close" id="closeModal" aria-label="Tutup">×</button><h2 id="modalTitle">Detail Kegiatan</h2><div class="modal-content" id="modalContent"></div></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+ const API = "https://jejak-bersinar-api.b177tri.workers.dev";
+ const $ = id => document.getElementById(id);
+ const fmt = n => new Intl.NumberFormat("id-ID").format(Number(n)||0);
+ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const cleanDisplay = value => String(value ?? "")
+  .replace(/!\[[^\]]*\]\([^)]*\)/g," ")
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1")
+  .replace(/https?:\/\/\S+/g," ")
+  .replace(/^\s{0,3}#{1,6}\s*/gm,"")
+  .replace(/^\s*>\s?/gm,"")
+  .replace(/\*\*|__|~~|`|\*/g,"")
+  .replace(/\b(?:Log\s*In|Sign\s*Up|Never miss a post|Cookie Policy|Privacy Policy|Terms of Service)\b/gi," ")
+  .replace(/\s+/g," ").trim();
+ const dateFmt = v => { if(!v) return "Tanggal belum tersedia"; const d=new Date(v+"T00:00:00"); return isNaN(d) ? esc(v) : d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); };
+ let allRows=[], filtered=[], page=1, pageSize=15, totalApi=0, statsData=null, map=null, markerLayer=null, searchReady=false;
+
+ $("year").textContent = new Date().getFullYear();
+
+ function setStatus(ok, text){
+  $("apiDot").className = "dot"+(ok?" live":"");
+  $("apiStatus").textContent = text;
+ }
+ function initMap(){
+  if(!window.L){ $("map").innerHTML='<div class="empty">Pustaka peta tidak berhasil dimuat.</div>'; return; }
+  map=L.map("map",{scrollWheelZoom:false}).setView([-2.5,118],4.2);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
+  markerLayer=L.layerGroup().addTo(map);
+ }
+ function drawMap(rows){
+  if(!map) return;
+  markerLayer.clearLayers();
+  const points=rows.filter(x=>Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude))&&x.latitude!==null&&x.longitude!==null);
+  points.forEach(x=>{
+   const m=L.circleMarker([Number(x.latitude),Number(x.longitude)],{radius:7,color:"#fff",weight:2,fillColor:"#d71920",fillOpacity:.9}).addTo(markerLayer);
+   m.bindPopup(`<strong>${esc(x.title)}</strong><br>${esc(x.location_detail||x.location_name||"Lokasi tidak disebutkan")}`);
+  });
+  $("mapNotice").textContent=points.length
+   ? `${fmt(points.length)} titik memiliki koordinat yang tersedia pada data yang sedang dimuat.`
+   : "Belum ada lokasi publikasi yang berhasil memperoleh koordinat. Tidak ada titik perkiraan yang ditampilkan.";
+ }
+ function drawTrend(rows, apiStats){
+  const target=$("trend"), counts={};
+  rows.filter(x=>x.activity_date).forEach(x=>{const k=String(x.activity_date).slice(0,7);counts[k]=(counts[k]||0)+1;});
+  const keys=Object.keys(counts).sort().slice(-8);
+  if(!keys.length){target.className="chart-empty";target.textContent="Belum ada tanggal kegiatan yang dapat ditampilkan.";return;}
+  const max=Math.max(...keys.map(k=>counts[k]),1);target.className="bars";
+  target.innerHTML=keys.map(k=>`<div class="bar-col"><span class="bar-val">${counts[k]}</span><div class="bar" style="height:${Math.max(2,counts[k]/max*78)}%"></div><span class="bar-label">${new Date(k+"-01T00:00:00").toLocaleDateString("id-ID",{month:"short",year:"2-digit"})}</span></div>`).join("");
+ }
+ function updateStats(rows, apiStats){
+  const dated=rows.filter(x=>x.activity_date), mapped=rows.filter(x=>x.mapped);
+  $("totalActivities").textContent=fmt(rows.length);
+  $("activityTypes").textContent=fmt(new Set(dated.map(x=>x.activity_type).filter(Boolean)).size);
+  $("regionsCovered").textContent=fmt(new Set(mapped.map(x=>x.location_name||x.location_detail).filter(Boolean)).size);
+  $("participants").textContent=fmt(mapped.length);
+ }
+ function applyFilters(){
+  const from=$("fromDate").value, to=$("toDate").value;
+  filtered=allRows.filter(x=>{
+   return !x.activity_date || ((!from||x.activity_date>=from)&&(!to||x.activity_date<=to));
+  });
+  page=1; renderRows();
+ }
+ function renderRows(){
+  const start=(page-1)*pageSize, rows=filtered.slice(start,start+pageSize);
+  $("resultCount").textContent=`${fmt(filtered.length)} kegiatan`;
+  $("pageInfo").textContent=filtered.length?`Menampilkan ${start+1}–${Math.min(start+pageSize,filtered.length)} dari ${fmt(filtered.length)}`:"Tidak ada hasil";
+  $("prevPage").disabled=page<=1; $("nextPage").disabled=start+pageSize>=filtered.length;
+  if(!rows.length){
+   $("activityContent").innerHTML='<div class="empty"><strong>Belum ada kegiatan untuk ditampilkan.</strong>Publikasi yang ditemukan akan tetap ditampilkan meskipun tanggal atau lokasinya belum dapat diidentifikasi.</div>';
+   return;
+  }
+  $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal Kegiatan</th><th>Tanggal Publikasi</th><th>Sumber</th><th>Lokasi</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
+   <td><div class="activity-title">${esc(cleanDisplay(x.title)||"Tanpa judul")}</div><div class="muted">${esc(cleanDisplay(x.description).slice(0,180))}${cleanDisplay(x.description).length>180?"…":""}</div></td>
+   <td><span class="type-tag">${esc(x.activity_type||"Belum dikategorikan")}</span></td>
+   <td>${dateFmt(x.activity_date)}</td>
+   <td>${dateFmt(x.published_at)}</td>
+   <td>${esc(x.publisher_label||"Sumber publik")}</td>
+   <td>${esc(x.location_detail||x.location_name||"Lokasi belum teridentifikasi")}</td>
+   <td><span class="type-tag">${x.mapped?"Lokasi terpetakan":(!x.activity_date?"Tanggal belum ditemukan": "Lokasi belum terpetakan")}</span></td>
+   <td><a class="detail-btn" href="${esc(x.url)}" target="_blank" rel="noopener">Sumber</a></td>
+  </tr>`).join("")}</tbody></table></div>`;
+
+ }
+ async function showDetail(id){
+  $("modalTitle").textContent="Detail Kegiatan";
+  $("modalContent").innerHTML='<div class="loading">Memuat detail…</div>';
+  $("detailModal").classList.add("open");
+  try{
+   const r=await fetch(`${API}/api/activities/${encodeURIComponent(id)}`);
+   const j=await r.json(); if(!r.ok||!j.ok) throw new Error(j.error||"Detail tidak tersedia.");
+   const x=j.data||{};
+   const sources=Array.isArray(x.sources)?x.sources:[];
+   $("modalTitle").textContent=x.title||"Detail Kegiatan";
+   $("modalContent").innerHTML=`
+    <p><strong>Jenis:</strong> ${esc(x.activity_type||"Belum dikategorikan")}</p>
+    <p><strong>Tanggal kegiatan:</strong> ${dateFmt(x.activity_date)}</p>
+    <p><strong>Tanggal publikasi:</strong> ${dateFmt(x.published_at)}</p>
+    <p><strong>Penyelenggara:</strong> ${esc(x.organization_name||"Belum teridentifikasi")}</p>
+    <p><strong>Lokasi:</strong> ${esc(x.location_detail||x.location_name||"Belum teridentifikasi")}</p>
+    <p><strong>Uraian:</strong> ${esc(x.description||"Tidak tersedia")}</p>
+    <p><strong>Peserta tercatat:</strong> ${x.participant_count==null?"Tidak tersedia":fmt(x.participant_count)}</p>
+    <p><strong>Status data:</strong> Ditemukan dari sumber terbuka</p>
+    ${sources.length?'<hr style="margin:15px 0;border:0;border-top:1px solid #ddd"><strong>Sumber publikasi</strong>'+sources.map(s=>`<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(""):'<p class="muted" style="margin-top:12px">Tautan publikasi sumber belum tersedia pada catatan ini.</p>'}`;
+  }catch(e){$("modalContent").textContent=e.message;}
+ }
+ async function load(){
+  allRows=[]; filtered=[]; totalApi=0; statsData=null; searchReady=false;
+  $("showResults").disabled=true;
+  updateStats([],null); drawTrend([],null); drawMap([]); renderRows();
+  setStatus(true,"Siap mencari · hasil tidak diarsipkan");
+  $("updatedAt").textContent="Hasil pencarian bersifat sementara";
+ }
+ $("runCrawl").addEventListener("click",async()=>{
+  const from=$("fromDate").value, to=$("toDate").value, status=$("crawlStatus");
+  if(!from||!to||from>to){status.textContent="Isi tanggal awal dan akhir kegiatan dengan benar.";return;}
+  const days=(Date.parse(to)-Date.parse(from))/86400000;
+  if(days>92){status.textContent="Maksimal rentang pencarian 93 hari per permintaan.";return;}
+  const btn=$("runCrawl");btn.disabled=true;$("showResults").disabled=true;btn.textContent="Mencari…";
+  status.textContent="Sedang menelusuri publikasi terbuka dan mencocokkan tanggal kegiatan serta lokasi. Hasil tidak disimpan.";
+  try{
+   const res=await fetch(`${API}/api/crawl/request`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({from,to})});
+   const j=await res.json().catch(()=>({}));if(!res.ok||!j.ok)throw new Error([j.error,j.detail].filter(Boolean).join(': ')||`Pencarian gagal (HTTP ${res.status}).`);
+   const d=j.data||{};allRows=Array.isArray(d.data)?d.data:[];filtered=allRows.slice();page=1;totalApi=Number(d.total_results)||allRows.length;statsData=d.stats||{};searchReady=true;
+   updateStats(allRows,statsData);drawTrend(allRows,statsData);drawMap(allRows.filter(x=>x.mapped));
+   $("showResults").disabled=false;
+   status.textContent=`Selesai: ${fmt(d.results_checked)} publikasi diperiksa · ${fmt(allRows.length)} hasil ditampilkan · ${fmt(d.mapped_count||0)} titik dapat dipetakan · ${fmt(d.unmapped_count||0)} belum lengkap · ${fmt((d.errors||[]).length)} kendala sumber. Hasil hanya sementara.`;
+   setStatus(true,"Pencarian selesai · data sementara");$("updatedAt").textContent="Pencarian: "+new Date().toLocaleString("id-ID");
+   $("activityContent").innerHTML='<div class="empty"><strong>Hasil pencarian sudah siap.</strong> Klik “Lihat Hasil” untuk membuka daftar publikasi yang ditemukan.</div>';
+   $("resultCount").textContent=`${fmt(allRows.length)} hasil tersedia`;
+  }catch(e){status.textContent="Pencarian belum berhasil: "+e.message;setStatus(false,"Pencarian gagal");}
+  finally{btn.disabled=false;btn.textContent="Cari Kegiatan Sobat Bersinar";}
+ });
+ $("showResults").addEventListener("click",()=>{if(searchReady){filtered=allRows.slice();page=1;renderRows();document.getElementById("activityContent").scrollIntoView({behavior:"smooth",block:"start"});}});
+ $("applyFilter").addEventListener("click",()=>applyFilters());
+ $("resetFilter").addEventListener("click",()=>{$("fromDate").value="";$("toDate").value="";applyFilters();});
+ $("prevPage").addEventListener("click",()=>{if(page>1){page--;renderRows();}});
+ $("nextPage").addEventListener("click",()=>{if(page*pageSize<filtered.length){page++;renderRows();}});
+ $("closeModal").addEventListener("click",()=>$("detailModal").classList.remove("open"));
+ $("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))$("detailModal").classList.remove("open");});
+ initMap(); load();
+})();
+</script>
+</body>
+</html>
