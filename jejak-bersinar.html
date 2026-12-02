@@ -107,7 +107,6 @@ tbody tr:hover{background:#fafafa}
    <a href="index.html#jejak">Jejak</a>
    <a class="active" href="jejak-bersinar.html">Jejak Bersinar</a>
   </nav>
-  <a class="back" href="jejak-bersinar-admin.html" style="margin-right:16px">Pengelola</a>
   <a class="back" href="index.html#jejak">← Kembali ke PENA</a>
  </div>
 </header>
@@ -127,11 +126,27 @@ tbody tr:hover{background:#fafafa}
   <span id="updatedAt">Pembaruan: —</span>
  </div>
 
+ <section class="panel">
+  <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
+  <div class="filters">
+   <input id="fromDate" type="date" aria-label="Dari tanggal">
+   <input id="toDate" type="date" aria-label="Sampai tanggal">
+   <button class="btn" id="applyFilter">Terapkan</button>
+   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button><button class="btn" id="showResults" style="background:#174b39" disabled>Lihat Hasil</button>
+  </div>
+  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Tentukan periode pencarian. Jika tanggal pelaksanaan tidak disebutkan, tanggal publikasi dapat ditampilkan sebagai perkiraan dan diberi penanda.</div>
+  <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
+  <div class="pagination">
+   <span id="pageInfo">—</span>
+   <div><button id="prevPage" disabled>← Sebelumnya</button> <button id="nextPage" disabled>Berikutnya →</button></div>
+  </div>
+ </section>
+
  <section class="stats">
   <article class="stat"><small>Kegiatan ditemukan</small><strong id="totalActivities">—</strong><span>Publikasi kegiatan dari sumber terbuka</span></article>
   <article class="stat"><small>Jenis kegiatan</small><strong id="activityTypes">—</strong><span>Ragam aktivitas P4GN yang tercatat</span></article>
-  <article class="stat"><small>Wilayah terjangkau</small><strong id="regionsCovered">—</strong><span>Wilayah pada 100 data terbaru</span></article>
-  <article class="stat"><small>Peserta tercatat</small><strong id="participants">—</strong><span>Akumulasi data kegiatan yang termuat</span></article>
+  <article class="stat"><small>Wilayah teridentifikasi</small><strong id="regionsCovered">—</strong><span>Nama wilayah yang disebut dalam publikasi</span></article>
+  <article class="stat"><small>Publikasi terpetakan</small><strong id="participants">—</strong><span>Publikasi dengan koordinat lokasi</span></article>
  </section>
 
  <div class="grid-two">
@@ -147,21 +162,7 @@ tbody tr:hover{background:#fafafa}
   </section>
  </div>
 
- <section class="panel">
-  <div class="panel-head"><h2>Publikasi Kegiatan</h2><small id="resultCount">0 data</small></div>
-  <div class="filters">
-   <input id="fromDate" type="date" aria-label="Dari tanggal">
-   <input id="toDate" type="date" aria-label="Sampai tanggal">
-   <button class="btn" id="applyFilter">Terapkan</button>
-   <button class="btn" id="resetFilter" style="background:#333">Reset</button><button class="btn" id="runCrawl" style="background:#087b48">Cari Kegiatan Sobat Bersinar</button><button class="btn" id="showResults" style="background:#174b39" disabled>Lihat Hasil</button>
-  </div>
-  <div id="crawlStatus" style="padding:10px 18px;font-size:12px;color:#555;background:#f7f7f5;border-bottom:1px solid #ddd">Tentukan periode tanggal kegiatan. Sistem akan mencari publikasi kegiatan Sobat Bersinar secara otomatis berdasarkan kategori internal.</div>
-  <div id="activityContent"><div class="loading">Memuat data kegiatan…</div></div>
-  <div class="pagination">
-   <span id="pageInfo">—</span>
-   <div><button id="prevPage" disabled>← Sebelumnya</button> <button id="nextPage" disabled>Berikutnya →</button></div>
-  </div>
- </section>
+
 
  <section class="note">
   <div class="kicker">Membaca Data dengan Jernih</div>
@@ -185,12 +186,15 @@ tbody tr:hover{background:#fafafa}
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const cleanDisplay = value => String(value ?? "")
   .replace(/!\[[^\]]*\]\([^)]*\)/g," ")
+  .replace(/\[[^\]]*\]\(#[^)]+\)/g," ")
+  .replace(/\[[^\]]*\]\((?:javascript:|mailto:)[^)]+\)/gi," ")
   .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1")
   .replace(/https?:\/\/\S+/g," ")
   .replace(/^\s{0,3}#{1,6}\s*/gm,"")
   .replace(/^\s*>\s?/gm,"")
   .replace(/\*\*|__|~~|`|\*/g,"")
-  .replace(/\b(?:Log\s*In|Sign\s*Up|Never miss a post|Cookie Policy|Privacy Policy|Terms of Service)\b/gi," ")
+  .replace(/\b(?:Log\s*In|Sign\s*Up|Never miss a post|Cookie Policy|Privacy Policy|Terms of Service|Close Search|Search box|Search)\b/gi," ")
+  .replace(/(?:\(\s*#?searchbox\s*\)|\(\s*#?close-search\s*\))/gi," ")
   .replace(/\s+/g," ").trim();
  const dateFmt = v => { if(!v) return "Tanggal belum tersedia"; const d=new Date(v+"T00:00:00"); return isNaN(d) ? esc(v) : d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); };
  let allRows=[], filtered=[], page=1, pageSize=15, totalApi=0, statsData=null, map=null, markerLayer=null, searchReady=false;
@@ -213,7 +217,7 @@ tbody tr:hover{background:#fafafa}
   const points=rows.filter(x=>Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude))&&x.latitude!==null&&x.longitude!==null);
   points.forEach(x=>{
    const m=L.circleMarker([Number(x.latitude),Number(x.longitude)],{radius:7,color:"#fff",weight:2,fillColor:"#d71920",fillOpacity:.9}).addTo(markerLayer);
-   m.bindPopup(`<strong>${esc(x.title)}</strong><br>${esc(x.location_detail||x.location_name||"Lokasi tidak disebutkan")}`);
+   m.bindPopup(`<strong>${esc(cleanDisplay(x.title))}</strong><br>${esc(x.location_name||x.location_detail||"Lokasi tidak disebutkan")}`);
   });
   $("mapNotice").textContent=points.length
    ? `${fmt(points.length)} titik memiliki koordinat yang tersedia pada data yang sedang dimuat.`
@@ -253,11 +257,11 @@ tbody tr:hover{background:#fafafa}
   $("activityContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Jenis</th><th>Tanggal Kegiatan</th><th>Tanggal Publikasi</th><th>Sumber</th><th>Lokasi</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
    <td><div class="activity-title">${esc(cleanDisplay(x.title)||"Tanpa judul")}</div><div class="muted">${esc(cleanDisplay(x.description).slice(0,180))}${cleanDisplay(x.description).length>180?"…":""}</div></td>
    <td><span class="type-tag">${esc(x.activity_type||"Belum dikategorikan")}</span></td>
-   <td>${dateFmt(x.activity_date)}</td>
+   <td>${dateFmt(x.activity_date)}${x.activity_date_basis&&x.activity_date_basis.startsWith("Perkiraan")?`<div class="muted">${esc(x.activity_date_basis)}</div>`:""}</td>
    <td>${dateFmt(x.published_at)}</td>
    <td>${esc(x.publisher_label||"Sumber publik")}</td>
    <td>${esc(x.location_detail||x.location_name||"Lokasi belum teridentifikasi")}</td>
-   <td><span class="type-tag">${x.mapped?"Lokasi terpetakan":(!x.activity_date?"Tanggal belum ditemukan": "Lokasi belum terpetakan")}</span></td>
+   <td><span class="type-tag">${x.mapped?"Lokasi terpetakan":(!x.location_name?"Lokasi belum teridentifikasi":"Koordinat belum cocok")}</span>${x.activity_date_basis&&x.activity_date_basis.startsWith("Perkiraan")?`<div class="muted">Tanggal perkiraan</div>`:""}</td>
    <td><a class="detail-btn" href="${esc(x.url)}" target="_blank" rel="noopener">Sumber</a></td>
   </tr>`).join("")}</tbody></table></div>`;
 
